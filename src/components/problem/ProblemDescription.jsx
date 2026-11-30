@@ -5,6 +5,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import DifficultyBadge from "../DifficultyBadge";
+import TopicTag from "../TopicTag";
 
 const MARKDOWN_COMPONENTS = {
   p: ({ node: _node, ...props }) => <p className="mb-3 leading-relaxed" {...props} />,
@@ -68,14 +69,7 @@ export default function ProblemDescription({ problem }) {
           <DifficultyBadge difficulty={problem.difficulty} />
 
           {Array.isArray(problem.tags) &&
-            problem.tags.map((tag) => (
-              <span
-                key={tag}
-                className="px-2 py-0.5 rounded-full text-caption text-secondary bg-panel-subtle border border-border"
-              >
-                {tag}
-              </span>
-            ))}
+            problem.tags.map((tag) => <TopicTag key={tag} tag={tag} />)}
         </div>
       </div>
 

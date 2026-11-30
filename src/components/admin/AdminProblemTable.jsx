@@ -1,6 +1,7 @@
 import React from "react";
 import { Edit3, Search, Trash2, Video } from "lucide-react";
 import DifficultyBadge from "../DifficultyBadge";
+import TopicTag from "../TopicTag";
 import { Pagination, Spinner } from "../ui";
 
 /**
@@ -113,12 +114,7 @@ export default function AdminProblemTable({
                     <td className="py-3 px-4 hidden md:table-cell">
                       <div className="flex flex-wrap gap-1">
                         {prob.tags?.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2 py-0.5 rounded-full text-2xs bg-panel-subtle border border-border text-secondary"
-                          >
-                            {tag}
-                          </span>
+                          <TopicTag key={tag} tag={tag} size="xs" />
                         ))}
                       </div>
                     </td>

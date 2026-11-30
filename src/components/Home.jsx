@@ -13,6 +13,7 @@ import {
 } from "../store/problemSlice";
 import { CheckCircle2, Circle, Search, Filter, RotateCcw, ChevronRight } from "lucide-react";
 import DifficultyBadge from "./DifficultyBadge";
+import TopicTag from "./TopicTag";
 import { Pagination, Spinner } from "./ui";
 
 export default function Home() {
@@ -349,18 +350,12 @@ export default function Home() {
                         <div className="flex flex-wrap gap-1.5">
                           {Array.isArray(prob.tags) && prob.tags.length > 0 ? (
                             prob.tags.map((tag) => (
-                              <button
+                              <TopicTag
                                 key={tag}
-                                type="button"
+                                tag={tag}
+                                isActive={filters.tag.toLowerCase() === tag.toLowerCase().trim()}
                                 onClick={() => dispatch(setTagFilter(tag.toLowerCase().trim()))}
-                                className={`px-2 py-0.5 rounded-full text-caption transition-colors cursor-pointer ${
-                                  filters.tag.toLowerCase() === tag.toLowerCase().trim()
-                                    ? "bg-brand/15 text-brand border border-brand/30 font-medium"
-                                    : "bg-panel-subtle text-secondary hover:text-heading border border-border"
-                                }`}
-                              >
-                                {tag}
-                              </button>
+                              />
                             ))
                           ) : (
                             <span className="text-muted text-xs">--</span>

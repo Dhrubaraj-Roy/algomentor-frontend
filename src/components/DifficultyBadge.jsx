@@ -7,7 +7,7 @@ const DIFFICULTY_STYLES = {
   },
   medium: {
     label: "Medium",
-    classes: "bg-medium/10 text-medium border-border-subtle",
+    classes: "bg-medium/10 text-medium border-medium/30",
   },
   hard: {
     label: "Hard",
