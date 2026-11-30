@@ -271,7 +271,7 @@ I am documenting my progress with dates as I build each part of the frontend ste
 ### Milestone 16: Obsidian Design System, Cold-Start Resilience & Edge Proxy Hardening
 - Date: November 30, 2026
 - What I completed:
-  1. **Obsidian Theme & Semantic Design Tokens (`src/index.css`, `index.html`)**:
+  1. **Obsidian Theme & Semantic Design tokens (`src/index.css`, `index.html`)**:
      - Standardized Tailwind CSS 4 `@theme` tokens with `--font-sans` (`Inter`), `--font-mono` (`Fira Code`), sub-`xs` typography scale (`--text-2xs`, `--text-caption`), obsidian surface hierarchy (`#0d0d0f` canvas, `#151518` panel), emerald brand (`#3fb950`), amber-gold Medium (`#e3b341`), and crimson Hard (`#f85149`), plus `algomentor-obsidian` Monaco Editor theme.
      - Removed unused light-mode overrides and replaced hardcoded palette/raw hex classes across components.
   2. **Shared Brand & Badge Components (`src/components/Logo.jsx`, `src/components/DifficultyBadge.jsx`, `src/components/TopicTag.jsx`)**:
