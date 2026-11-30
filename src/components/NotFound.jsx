@@ -14,9 +14,7 @@ export default function NotFound() {
           <span className="text-xs font-mono font-bold uppercase tracking-widest text-brand">
             Error 404
           </span>
-          <h1 className="text-xl font-bold tracking-tight text-white">
-            Page Not Found
-          </h1>
+          <h1 className="text-xl font-bold tracking-tight text-white">Page Not Found</h1>
           <p className="text-xs text-gray-400 leading-relaxed">
             The page you are looking for doesn't exist, has been removed, or the link may be broken.
           </p>

@@ -3,12 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import ConfirmModal from "./ConfirmModal";
-import {
-  getAllProblems,
-  deleteProblem,
-  createProblem,
-  updateProblem,
-} from "../store/problemSlice";
+import { getAllProblems, deleteProblem, createProblem, updateProblem } from "../store/problemSlice";
 import { fetchProblemById } from "../lib/api";
 import {
   ShieldCheck,
@@ -86,6 +81,34 @@ export default function AdminPanel({
     dispatch(getAllProblems());
   }, [dispatch]);
 
+  // Calculate statistics (must run unconditionally before early return)
+  const stats = useMemo(() => {
+    const total = problems.length;
+    const easy = problems.filter((p) => p.difficulty?.toLowerCase() === "easy").length;
+    const medium = problems.filter((p) => p.difficulty?.toLowerCase() === "medium").length;
+    const hard = problems.filter((p) => p.difficulty?.toLowerCase() === "hard").length;
+    return { total, easy, medium, hard };
+  }, [problems]);
+
+  // Filtered problems list (must run unconditionally before early return)
+  const filteredProblems = useMemo(() => {
+    return problems.filter((prob) => {
+      if (
+        difficultyFilter !== "all" &&
+        prob.difficulty?.toLowerCase() !== difficultyFilter.toLowerCase()
+      ) {
+        return false;
+      }
+      if (searchTerm.trim()) {
+        const term = searchTerm.toLowerCase();
+        const matchesTitle = prob.title?.toLowerCase().includes(term);
+        const matchesTags = prob.tags?.some((t) => t.toLowerCase().includes(term));
+        if (!matchesTitle && !matchesTags) return false;
+      }
+      return true;
+    });
+  }, [problems, searchTerm, difficultyFilter]);
+
   // Security guard
   if (!isAuthenticated || user?.role !== "admin") {
     return (
@@ -110,36 +133,6 @@ export default function AdminPanel({
     );
   }
 
-  // Calculate statistics
-  const stats = useMemo(() => {
-    const total = problems.length;
-    const easy = problems.filter((p) => p.difficulty?.toLowerCase() === "easy").length;
-    const medium = problems.filter((p) => p.difficulty?.toLowerCase() === "medium").length;
-    const hard = problems.filter((p) => p.difficulty?.toLowerCase() === "hard").length;
-    return { total, easy, medium, hard };
-  }, [problems]);
-
-  // Filtered problems list
-  const filteredProblems = useMemo(() => {
-    return problems.filter((prob) => {
-      if (
-        difficultyFilter !== "all" &&
-        prob.difficulty?.toLowerCase() !== difficultyFilter.toLowerCase()
-      ) {
-        return false;
-      }
-      if (searchTerm.trim()) {
-        const term = searchTerm.toLowerCase();
-        const matchesTitle = prob.title?.toLowerCase().includes(term);
-        const matchesTags = prob.tags?.some((t) =>
-          t.toLowerCase().includes(term)
-        );
-        if (!matchesTitle && !matchesTags) return false;
-      }
-      return true;
-    });
-  }, [problems, searchTerm, difficultyFilter]);
-
   // Visible Test Cases Handlers
   const handleVisibleChange = (index, field, value) => {
     const updated = [...formData.visibleTestCases];
@@ -150,10 +143,7 @@ export default function AdminPanel({
   const addVisibleTestCase = () => {
     setFormData({
       ...formData,
-      visibleTestCases: [
-        ...formData.visibleTestCases,
-        { input: "", output: "", explanation: "" },
-      ],
+      visibleTestCases: [...formData.visibleTestCases, { input: "", output: "", explanation: "" }],
     });
   };
 
@@ -173,10 +163,7 @@ export default function AdminPanel({
   const addHiddenTestCase = () => {
     setFormData({
       ...formData,
-      hiddenTestCases: [
-        ...formData.hiddenTestCases,
-        { input: "", output: "" },
-      ],
+      hiddenTestCases: [...formData.hiddenTestCases, { input: "", output: "" }],
     });
   };
 
@@ -247,13 +234,8 @@ export default function AdminPanel({
       visibleTestCases: initialVisCases,
       hiddenTestCases: initialHidCases,
       refLanguage:
-        prob.referenceSolution?.[0]?.language ||
-        prob.startCode?.[0]?.language ||
-        "python",
-      refCode:
-        prob.referenceSolution?.[0]?.completeCode ||
-        prob.startCode?.[0]?.initialCode ||
-        "",
+        prob.referenceSolution?.[0]?.language || prob.startCode?.[0]?.language || "python",
+      refCode: prob.referenceSolution?.[0]?.completeCode || prob.startCode?.[0]?.initialCode || "",
     });
 
     setIsModalOpen(true);
@@ -262,8 +244,7 @@ export default function AdminPanel({
       const fullProblem = await fetchProblemById(prob._id);
       if (fullProblem) {
         const fullVisCases =
-          Array.isArray(fullProblem.visibleTestCases) &&
-          fullProblem.visibleTestCases.length > 0
+          Array.isArray(fullProblem.visibleTestCases) && fullProblem.visibleTestCases.length > 0
             ? fullProblem.visibleTestCases.map((tc) => ({
                 input: tc.input || "",
                 output: tc.output || "",
@@ -272,8 +253,7 @@ export default function AdminPanel({
             : initialVisCases;
 
         const fullHidCases =
-          Array.isArray(fullProblem.hiddenTestCases) &&
-          fullProblem.hiddenTestCases.length > 0
+          Array.isArray(fullProblem.hiddenTestCases) && fullProblem.hiddenTestCases.length > 0
             ? fullProblem.hiddenTestCases.map((tc) => ({
                 input: tc.input || "",
                 output: tc.output || "",
@@ -285,9 +265,7 @@ export default function AdminPanel({
           title: fullProblem.title ?? prev.title,
           description: fullProblem.description ?? prev.description,
           difficulty: fullProblem.difficulty?.toLowerCase() ?? prev.difficulty,
-          tags: Array.isArray(fullProblem.tags)
-            ? fullProblem.tags.join(", ")
-            : prev.tags,
+          tags: Array.isArray(fullProblem.tags) ? fullProblem.tags.join(", ") : prev.tags,
           visibleTestCases: fullVisCases,
           hiddenTestCases: fullHidCases,
           refLanguage:
@@ -430,9 +408,7 @@ export default function AdminPanel({
           : undefined,
       };
 
-      const result = await dispatch(
-        updateProblem({ id: editingProblemId, problemData: payload })
-      );
+      const result = await dispatch(updateProblem({ id: editingProblemId, problemData: payload }));
       setIsSubmitting(false);
 
       if (updateProblem.fulfilled.match(result)) {
@@ -441,9 +417,7 @@ export default function AdminPanel({
         setTimeout(() => setAdminSuccess(null), 4000);
       } else {
         setAdminError(
-          typeof result.payload === "string"
-            ? result.payload
-            : "Failed to update problem."
+          typeof result.payload === "string" ? result.payload : "Failed to update problem."
         );
       }
     }
@@ -459,13 +433,9 @@ export default function AdminPanel({
               <ShieldCheck className="w-3.5 h-3.5" />
               Admin
             </span>
-            <span className="text-xs text-gray-400">
-              {user?.emailId || user?.email}
-            </span>
+            <span className="text-xs text-gray-400">{user?.emailId || user?.email}</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Problem Management
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Problem Management</h1>
           <p className="text-xs text-gray-400 mt-0.5">
             Create new challenges, edit problem definitions, or manage solution videos.
           </p>
@@ -607,22 +577,21 @@ export default function AdminPanel({
               <tbody className="divide-y divide-border">
                 {filteredProblems.map((prob, index) => {
                   return (
-                    <tr key={prob._id || index} className="hover:bg-panel-hover/50 transition-colors">
-                      <td className="py-3 px-4 text-gray-500 font-mono text-[11px]">
-                        {index + 1}
-                      </td>
+                    <tr
+                      key={prob._id || index}
+                      className="hover:bg-panel-hover/50 transition-colors"
+                    >
+                      <td className="py-3 px-4 text-gray-500 font-mono text-[11px]">{index + 1}</td>
                       <td className="py-3 px-4">
                         <div
                           role="button"
                           tabIndex={0}
                           onClick={() =>
-                            handleSelectProblem &&
-                            handleSelectProblem(prob._id || prob.id)
+                            handleSelectProblem && handleSelectProblem(prob._id || prob.id)
                           }
                           onKeyDown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
-                              handleSelectProblem &&
-                                handleSelectProblem(prob._id || prob.id);
+                              handleSelectProblem && handleSelectProblem(prob._id || prob.id);
                             }
                           }}
                           className="font-medium text-sm text-primary hover:text-brand transition-colors cursor-pointer"
@@ -653,8 +622,7 @@ export default function AdminPanel({
                           <button
                             type="button"
                             onClick={() =>
-                              handleSelectProblem &&
-                              handleSelectProblem(prob._id || prob.id)
+                              handleSelectProblem && handleSelectProblem(prob._id || prob.id)
                             }
                             className="px-2.5 py-1 rounded bg-panel-subtle hover:bg-panel-hover text-gray-300 hover:text-white border border-border-subtle transition-colors"
                             title="Open Problem"
@@ -684,9 +652,7 @@ export default function AdminPanel({
 
                           <button
                             type="button"
-                            onClick={() =>
-                              handleDeleteProblem(prob._id, prob.title)
-                            }
+                            onClick={() => handleDeleteProblem(prob._id, prob.title)}
                             className="px-2 py-1 rounded bg-panel-subtle hover:bg-rose-500/10 text-gray-400 hover:text-hard border border-border-subtle transition-colors"
                             title="Delete Problem"
                           >
@@ -733,26 +699,28 @@ export default function AdminPanel({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="text-gray-300 font-medium">Title *</label>
+                  <label htmlFor="admin-edit-title" className="text-gray-300 font-medium">
+                    Title *
+                  </label>
                   <input
+                    id="admin-edit-title"
                     type="text"
                     required
                     placeholder="e.g. Valid Parentheses"
                     value={formData.title}
-                    onChange={(e) =>
-                      setFormData({ ...formData, title: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     className="w-full h-8 px-3 bg-panel-subtle border border-border rounded text-white focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-gray-300 font-medium">Difficulty *</label>
+                  <label htmlFor="admin-edit-difficulty" className="text-gray-300 font-medium">
+                    Difficulty *
+                  </label>
                   <select
+                    id="admin-edit-difficulty"
                     value={formData.difficulty}
-                    onChange={(e) =>
-                      setFormData({ ...formData, difficulty: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
                     className="w-full h-8 px-2 bg-panel-subtle border border-border rounded text-white focus:outline-none focus:border-brand capitalize cursor-pointer"
                   >
                     <option value="easy">Easy</option>
@@ -763,27 +731,29 @@ export default function AdminPanel({
               </div>
 
               <div className="space-y-1">
-                <label className="text-gray-300 font-medium">Description *</label>
+                <label htmlFor="admin-edit-description" className="text-gray-300 font-medium">
+                  Description *
+                </label>
                 <textarea
+                  id="admin-edit-description"
                   required
                   rows={4}
                   value={formData.description}
-                  onChange={(e) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full p-2.5 bg-panel-subtle border border-border rounded text-white leading-relaxed focus:outline-none focus:border-brand"
                 ></textarea>
               </div>
 
               <div className="space-y-1">
-                <label className="text-gray-300 font-medium">Tags (comma-separated)</label>
+                <label htmlFor="admin-edit-tags" className="text-gray-300 font-medium">
+                  Tags (comma-separated)
+                </label>
                 <input
+                  id="admin-edit-tags"
                   type="text"
                   placeholder="e.g. stack, string, hash-table"
                   value={formData.tags}
-                  onChange={(e) =>
-                    setFormData({ ...formData, tags: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
                   className="w-full h-8 px-3 bg-panel-subtle border border-border rounded text-white focus:outline-none focus:border-brand"
                 />
               </div>
@@ -826,18 +796,14 @@ export default function AdminPanel({
                         rows={2}
                         placeholder="Input..."
                         value={tc.input}
-                        onChange={(e) =>
-                          handleVisibleChange(vIdx, "input", e.target.value)
-                        }
+                        onChange={(e) => handleVisibleChange(vIdx, "input", e.target.value)}
                         className="p-2 bg-panel border border-border rounded font-mono text-xs text-white"
                       ></textarea>
                       <textarea
                         rows={2}
                         placeholder="Expected Output..."
                         value={tc.output}
-                        onChange={(e) =>
-                          handleVisibleChange(vIdx, "output", e.target.value)
-                        }
+                        onChange={(e) => handleVisibleChange(vIdx, "output", e.target.value)}
                         className="p-2 bg-panel border border-border rounded font-mono text-xs text-easy"
                       ></textarea>
                     </div>
@@ -883,18 +849,14 @@ export default function AdminPanel({
                         rows={2}
                         placeholder="Hidden Input..."
                         value={tc.input}
-                        onChange={(e) =>
-                          handleHiddenChange(hIdx, "input", e.target.value)
-                        }
+                        onChange={(e) => handleHiddenChange(hIdx, "input", e.target.value)}
                         className="p-2 bg-panel border border-border rounded font-mono text-xs text-white"
                       ></textarea>
                       <textarea
                         rows={2}
                         placeholder="Hidden Output..."
                         value={tc.output}
-                        onChange={(e) =>
-                          handleHiddenChange(hIdx, "output", e.target.value)
-                        }
+                        onChange={(e) => handleHiddenChange(hIdx, "output", e.target.value)}
                         className="p-2 bg-panel border border-border rounded font-mono text-xs text-easy"
                       ></textarea>
                     </div>
@@ -908,9 +870,7 @@ export default function AdminPanel({
                   <span className="font-semibold text-white">Reference Solution</span>
                   <select
                     value={formData.refLanguage}
-                    onChange={(e) =>
-                      setFormData({ ...formData, refLanguage: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, refLanguage: e.target.value })}
                     className="h-7 px-2 bg-panel-subtle border border-border rounded text-xs text-white"
                   >
                     <option value="python">Python</option>
@@ -921,9 +881,7 @@ export default function AdminPanel({
                   rows={6}
                   placeholder="Complete reference code..."
                   value={formData.refCode}
-                  onChange={(e) =>
-                    setFormData({ ...formData, refCode: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, refCode: e.target.value })}
                   className="w-full p-2.5 bg-canvas border border-border rounded font-mono text-xs text-gray-200 leading-relaxed focus:outline-none focus:border-brand"
                 ></textarea>
               </div>
@@ -968,10 +926,9 @@ export default function AdminPanel({
         message={
           <>
             Are you sure you want to delete{" "}
-            <span className="font-semibold text-white">
-              "{deleteModal.problemTitle}"
-            </span>
-            ? This action is permanent and cannot be undone. All user submissions and video solutions for this problem will also be affected.
+            <span className="font-semibold text-white">"{deleteModal.problemTitle}"</span>? This
+            action is permanent and cannot be undone. All user submissions and video solutions for
+            this problem will also be affected.
           </>
         }
         confirmText="Delete Problem"
@@ -980,8 +937,7 @@ export default function AdminPanel({
         isLoading={isDeleting}
         onConfirm={executeDeleteProblem}
         onCancel={() =>
-          !isDeleting &&
-          setDeleteModal({ isOpen: false, problemId: null, problemTitle: "" })
+          !isDeleting && setDeleteModal({ isOpen: false, problemId: null, problemTitle: "" })
         }
       />
     </div>

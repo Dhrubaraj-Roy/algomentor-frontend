@@ -1,0 +1,127 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+import { MemoryRouter } from "react-router-dom";
+import Home from "../Home";
+import authReducer from "../../store/authSlice";
+import problemReducer from "../../store/problemSlice";
+import { api } from "../../lib/api";
+
+vi.mock("../../lib/api", () => ({
+  api: {
+    get: vi.fn(),
+  },
+}));
+
+const SAMPLE_PROBLEMS = [
+  { _id: "p1", title: "Two Sum", difficulty: "easy", tags: ["array", "hash-table"] },
+  { _id: "p2", title: "LRU Cache", difficulty: "medium", tags: ["design", "hash-table"] },
+  { _id: "p3", title: "Word Ladder", difficulty: "hard", tags: ["graph", "bfs"] },
+];
+
+const renderHome = ({ isAuthenticated = false, solvedProblems = [] } = {}) => {
+  api.get.mockImplementation((url) => {
+    if (url === "/problem/all") {
+      return Promise.resolve({ data: { problems: SAMPLE_PROBLEMS } });
+    }
+    if (url === "/problem/solved") {
+      return Promise.resolve({ data: { solvedProblems } });
+    }
+    return Promise.resolve({ data: {} });
+  });
+
+  const store = configureStore({
+    reducer: {
+      auth: authReducer,
+      problems: problemReducer,
+    },
+    preloadedState: {
+      auth: {
+        user: isAuthenticated ? { _id: "u1", firstName: "Alice" } : null,
+        isAuthenticated,
+        isCheckingAuth: false,
+        isLoading: false,
+        error: null,
+      },
+    },
+  });
+
+  const onSelectProblem = vi.fn();
+
+  render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <Home onSelectProblem={onSelectProblem} />
+      </MemoryRouter>
+    </Provider>
+  );
+
+  return { store, onSelectProblem };
+};
+
+describe("Home problem filters", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("renders fetched problems and filters by search, difficulty, and tag", async () => {
+    const user = userEvent.setup();
+    renderHome();
+
+    expect(await screen.findByText("Two Sum")).toBeInTheDocument();
+    expect(screen.getByText("LRU Cache")).toBeInTheDocument();
+    expect(screen.getByText("Word Ladder")).toBeInTheDocument();
+
+    // Filter by difficulty
+    await user.selectOptions(screen.getByLabelText("Filter by difficulty"), "medium");
+    expect(screen.getByText("LRU Cache")).toBeInTheDocument();
+    expect(screen.queryByText("Two Sum")).not.toBeInTheDocument();
+    expect(screen.queryByText("Word Ladder")).not.toBeInTheDocument();
+
+    // Reset filters
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByText("Two Sum")).toBeInTheDocument();
+    expect(screen.getByText("Word Ladder")).toBeInTheDocument();
+
+    // Filter by tag dropdown
+    await user.selectOptions(screen.getByLabelText("Filter by tag"), "design");
+    expect(screen.getByText("LRU Cache")).toBeInTheDocument();
+    expect(screen.queryByText("Two Sum")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+
+    // Filter by search query matching tag
+    await user.type(screen.getByPlaceholderText("Filter by title or tag..."), "bfs");
+    expect(screen.getByText("Word Ladder")).toBeInTheDocument();
+    expect(screen.queryByText("Two Sum")).not.toBeInTheDocument();
+
+    // No matching results shows empty state + Reset Filters action
+    await user.type(screen.getByPlaceholderText("Filter by title or tag..."), "-nonexistent");
+    expect(screen.getByText("No problems found")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reset Filters" }));
+    expect(screen.getByText("Two Sum")).toBeInTheDocument();
+  });
+
+  it("disables Solved filter when user is not authenticated", async () => {
+    renderHome({ isAuthenticated: false });
+    await screen.findByText("Two Sum");
+
+    expect(screen.getByRole("button", { name: /Solved \(0\)/ })).toBeDisabled();
+  });
+
+  it("filters to solved problems when user is authenticated", async () => {
+    const user = userEvent.setup();
+    renderHome({
+      isAuthenticated: true,
+      solvedProblems: [{ _id: "p1", title: "Two Sum" }],
+    });
+
+    const solvedButton = await screen.findByRole("button", { name: "Solved (1)" });
+    await user.click(solvedButton);
+
+    expect(screen.getByText("Two Sum")).toBeInTheDocument();
+    expect(screen.queryByText("LRU Cache")).not.toBeInTheDocument();
+    expect(screen.queryByText("Word Ladder")).not.toBeInTheDocument();
+  });
+});

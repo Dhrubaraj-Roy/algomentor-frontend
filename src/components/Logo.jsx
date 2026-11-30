@@ -30,12 +30,7 @@ export default function Logo({ className = "w-6 h-6" }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M9.4 13.85H14.6"
-        stroke="#3FB950"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+      <path d="M9.4 13.85H14.6" stroke="#3FB950" strokeWidth="2" strokeLinecap="round" />
       <circle cx="12" cy="6.75" r="1.65" fill="#3FB950" />
     </svg>
   );

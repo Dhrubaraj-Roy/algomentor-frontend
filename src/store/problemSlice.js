@@ -20,18 +20,11 @@ export const getAllProblems = createAsyncThunk(
       // response.data has { totalProblems, count, problems, totalPages, page }
       return response.data.problems || [];
     } catch (err) {
-      if (
-        signal.aborted ||
-        err.name === "CanceledError" ||
-        err.code === "ERR_CANCELED"
-      ) {
+      if (signal.aborted || err.name === "CanceledError" || err.code === "ERR_CANCELED") {
         return rejectWithValue("Request aborted");
       }
       const message =
-        err.userMessage ||
-        err.response?.data?.message ||
-        err.message ||
-        "Failed to fetch problems";
+        err.userMessage || err.response?.data?.message || err.message || "Failed to fetch problems";
       return rejectWithValue(message);
     }
   }
@@ -50,11 +43,7 @@ export const getSolvedProblems = createAsyncThunk(
       // response.data has { count, solvedProblems }
       return response.data.solvedProblems || [];
     } catch (err) {
-      if (
-        signal.aborted ||
-        err.name === "CanceledError" ||
-        err.code === "ERR_CANCELED"
-      ) {
+      if (signal.aborted || err.name === "CanceledError" || err.code === "ERR_CANCELED") {
         return [];
       }
       // If 401 unauthenticated, return empty array without error
@@ -83,10 +72,7 @@ export const deleteProblem = createAsyncThunk(
       return { id: problemId, message: response.data.message };
     } catch (err) {
       const message =
-        err.userMessage ||
-        err.response?.data?.message ||
-        err.message ||
-        "Failed to delete problem";
+        err.userMessage || err.response?.data?.message || err.message || "Failed to delete problem";
       return rejectWithValue(message);
     }
   }
@@ -144,10 +130,10 @@ const initialState = {
   isLoading: false,
   error: null,
   filters: {
-    status: "all",       // "all" | "solved"
-    difficulty: "all",   // "all" | "easy" | "medium" | "hard"
-    tag: "all",          // "all" | string
-    search: "",          // search query string
+    status: "all", // "all" | "solved"
+    difficulty: "all", // "all" | "easy" | "medium" | "hard"
+    tag: "all", // "all" | string
+    search: "", // search query string
   },
 };
 
@@ -203,9 +189,7 @@ const problemSlice = createSlice({
 
       // Delete Problem Cases
       .addCase(deleteProblem.fulfilled, (state, action) => {
-        state.problems = state.problems.filter(
-          (p) => p._id !== action.payload.id
-        );
+        state.problems = state.problems.filter((p) => p._id !== action.payload.id);
       })
 
       // Create Problem Cases
@@ -218,9 +202,7 @@ const problemSlice = createSlice({
       // Update Problem Cases
       .addCase(updateProblem.fulfilled, (state, action) => {
         if (action.payload) {
-          const index = state.problems.findIndex(
-            (p) => p._id === action.payload._id
-          );
+          const index = state.problems.findIndex((p) => p._id === action.payload._id);
           if (index !== -1) {
             state.problems[index] = action.payload;
           }
@@ -229,13 +211,7 @@ const problemSlice = createSlice({
   },
 });
 
-export const {
-  setStatusFilter,
-  setDifficultyFilter,
-  setTagFilter,
-  setSearchQuery,
-  resetFilters,
-} = problemSlice.actions;
+export const { setStatusFilter, setDifficultyFilter, setTagFilter, setSearchQuery, resetFilters } =
+  problemSlice.actions;
 
 export default problemSlice.reducer;
-

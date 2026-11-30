@@ -125,11 +125,7 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     // Pass through canceled requests silently
-    if (
-      axios.isCancel(error) ||
-      error.name === "CanceledError" ||
-      error.code === "ERR_CANCELED"
-    ) {
+    if (axios.isCancel(error) || error.name === "CanceledError" || error.code === "ERR_CANCELED") {
       return Promise.reject(error);
     }
 
@@ -137,8 +133,7 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const isGatewayColdStart = status === 502 || status === 503 || status === 504;
     const isNetworkOrTimeout =
-      !error.response &&
-      (error.code === "ERR_NETWORK" || error.code === "ECONNABORTED");
+      !error.response && (error.code === "ERR_NETWORK" || error.code === "ECONNABORTED");
 
     if (
       originalRequest &&
@@ -302,11 +297,7 @@ export const waitForSubmissionResultApi = (
             return;
           }
         } catch (err) {
-          if (
-            signal?.aborted ||
-            err.name === "CanceledError" ||
-            err.code === "ERR_CANCELED"
-          ) {
+          if (signal?.aborted || err.name === "CanceledError" || err.code === "ERR_CANCELED") {
             fail(err);
             return;
           }
@@ -426,15 +417,7 @@ export const getVideoUploadSignature = async ({ problemId }, options = {}) => {
  * Save uploaded video metadata to backend (POST /video/save)
  */
 export const saveVideoMetadataApi = async (
-  {
-    problemId,
-    videoUrl,
-    publicId,
-    thumbnailUrl,
-    duration,
-    format,
-    bytes,
-  },
+  { problemId, videoUrl, publicId, thumbnailUrl, duration, format, bytes },
   options = {}
 ) => {
   const response = await api.post(

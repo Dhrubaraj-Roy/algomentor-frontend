@@ -10,14 +10,7 @@ import {
   setSearchQuery,
   resetFilters,
 } from "../store/problemSlice";
-import {
-  CheckCircle2,
-  Circle,
-  Search,
-  Filter,
-  RotateCcw,
-  ChevronRight,
-} from "lucide-react";
+import { CheckCircle2, Circle, Search, Filter, RotateCcw, ChevronRight } from "lucide-react";
 import DifficultyBadge from "./DifficultyBadge";
 
 export default function Home({ onSelectProblem }) {
@@ -26,9 +19,7 @@ export default function Home({ onSelectProblem }) {
 
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state) => state.auth);
-  const { problems, solvedProblems, isLoading, filters } = useSelector(
-    (state) => state.problems
-  );
+  const { problems, solvedProblems, isLoading, filters } = useSelector((state) => state.problems);
 
   useEffect(() => {
     const allProblemsPromise = dispatch(getAllProblems());
@@ -47,11 +38,7 @@ export default function Home({ onSelectProblem }) {
   }, [dispatch, isAuthenticated]);
 
   const solvedIdSet = useMemo(() => {
-    return new Set(
-      solvedProblems.map((p) =>
-        typeof p === "string" ? p : p._id || p.id || ""
-      )
-    );
+    return new Set(solvedProblems.map((p) => (typeof p === "string" ? p : p._id || p.id || "")));
   }, [solvedProblems]);
 
   const availableTags = useMemo(() => {
@@ -89,9 +76,7 @@ export default function Home({ onSelectProblem }) {
       if (filters.search.trim()) {
         const query = filters.search.toLowerCase().trim();
         const matchesTitle = prob.title?.toLowerCase().includes(query);
-        const matchesTag = prob.tags?.some((t) =>
-          t.toLowerCase().includes(query)
-        );
+        const matchesTag = prob.tags?.some((t) => t.toLowerCase().includes(query));
         if (!matchesTitle && !matchesTag) return false;
       }
 
@@ -102,9 +87,7 @@ export default function Home({ onSelectProblem }) {
   const totalProblemsCount = problems.length;
   const solvedCount = solvedIdSet.size;
   const solvedPercentage =
-    totalProblemsCount > 0
-      ? Math.round((solvedCount / totalProblemsCount) * 100)
-      : 0;
+    totalProblemsCount > 0 ? Math.round((solvedCount / totalProblemsCount) * 100) : 0;
 
   // Breakdown counts
   const easyTotal = problems.filter((p) => p.difficulty?.toLowerCase() === "easy").length;
@@ -125,7 +108,8 @@ export default function Home({ onSelectProblem }) {
             </span>
           </div>
           <p className="text-xs text-secondary max-w-xl">
-            Browse and solve curated data structures and algorithm challenges in an obsidian workspace.
+            Browse and solve curated data structures and algorithm challenges in an obsidian
+            workspace.
           </p>
         </div>
 
@@ -320,20 +304,16 @@ export default function Home({ onSelectProblem }) {
                           role="button"
                           tabIndex={0}
                           onClick={() =>
-                            handleSelectProblem &&
-                            handleSelectProblem(prob._id || prob.id)
+                            handleSelectProblem && handleSelectProblem(prob._id || prob.id)
                           }
                           onKeyDown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
-                              handleSelectProblem &&
-                                handleSelectProblem(prob._id || prob.id);
+                              handleSelectProblem && handleSelectProblem(prob._id || prob.id);
                             }
                           }}
                           className="flex items-center gap-2.5 cursor-pointer"
                         >
-                          <span className="text-muted font-mono text-[11px]">
-                            {problemNumber}
-                          </span>
+                          <span className="text-muted font-mono text-[11px]">{problemNumber}</span>
                           <span className="font-medium text-[13px] text-primary group-hover:text-white group-hover:underline decoration-border-subtle underline-offset-4 transition-colors">
                             {prob.title}
                           </span>
@@ -353,14 +333,9 @@ export default function Home({ onSelectProblem }) {
                               <button
                                 key={tIndex}
                                 type="button"
-                                onClick={() =>
-                                  dispatch(
-                                    setTagFilter(tag.toLowerCase().trim())
-                                  )
-                                }
+                                onClick={() => dispatch(setTagFilter(tag.toLowerCase().trim()))}
                                 className={`px-2 py-0.5 rounded-full text-[11px] transition-colors cursor-pointer ${
-                                  filters.tag.toLowerCase() ===
-                                  tag.toLowerCase().trim()
+                                  filters.tag.toLowerCase() === tag.toLowerCase().trim()
                                     ? "bg-brand/15 text-brand border border-brand/30 font-medium"
                                     : "bg-panel-subtle text-secondary hover:text-white border border-border"
                                 }`}
@@ -379,8 +354,7 @@ export default function Home({ onSelectProblem }) {
                         <button
                           type="button"
                           onClick={() =>
-                            handleSelectProblem &&
-                            handleSelectProblem(prob._id || prob.id)
+                            handleSelectProblem && handleSelectProblem(prob._id || prob.id)
                           }
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-primary hover:text-white bg-panel-subtle hover:bg-panel-elevated border border-border-subtle transition-colors cursor-pointer"
                         >

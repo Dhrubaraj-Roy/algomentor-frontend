@@ -41,6 +41,26 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+const getDefaultTemplate = (lang) => {
+  if (lang === "cpp") {
+    return `#include <iostream>\n#include <vector>\n#include <string>\n\nusing namespace std;\n\n// Write your solution here\n`;
+  }
+  return `# Write your solution here\n`;
+};
+
+const getStarterCodeForLang = (problemObj, lang) => {
+  if (problemObj && Array.isArray(problemObj.startCode)) {
+    const targetLang = lang === "cpp" ? ["cpp", "c++"] : [lang];
+    const match = problemObj.startCode.find((sc) =>
+      targetLang.includes(sc.language?.toLowerCase())
+    );
+    if (match && match.initialCode) {
+      return match.initialCode;
+    }
+  }
+  return getDefaultTemplate(lang);
+};
+
 export default function ProblemDetail({
   problemId: propProblemId,
   onNavigateToHome,
@@ -78,26 +98,6 @@ export default function ProblemDetail({
   const [selectedLanguage, setSelectedLanguage] = useState("python"); // "python" | "cpp"
   const [code, setCode] = useState("");
   const [codeByLanguage, setCodeByLanguage] = useState({});
-
-  const getDefaultTemplate = (lang) => {
-    if (lang === "cpp") {
-      return `#include <iostream>\n#include <vector>\n#include <string>\n\nusing namespace std;\n\n// Write your solution here\n`;
-    }
-    return `# Write your solution here\n`;
-  };
-
-  const getStarterCodeForLang = (problemObj, lang) => {
-    if (problemObj && Array.isArray(problemObj.startCode)) {
-      const targetLang = lang === "cpp" ? ["cpp", "c++"] : [lang];
-      const match = problemObj.startCode.find((sc) =>
-        targetLang.includes(sc.language?.toLowerCase())
-      );
-      if (match && match.initialCode) {
-        return match.initialCode;
-      }
-    }
-    return getDefaultTemplate(lang);
-  };
 
   // Bottom console state: "testcase" | "result"
   const [consoleTab, setConsoleTab] = useState("testcase");
@@ -159,9 +159,7 @@ export default function ProblemDetail({
           if (Array.isArray(data.startCode)) {
             data.startCode.forEach((sc) => {
               const langKey =
-                sc.language?.toLowerCase() === "c++"
-                  ? "cpp"
-                  : sc.language?.toLowerCase();
+                sc.language?.toLowerCase() === "c++" ? "cpp" : sc.language?.toLowerCase();
               if (langKey && !initialMap[langKey]) {
                 try {
                   const saved = localStorage.getItem(`code_${problemId}_${langKey}`);
@@ -194,18 +192,11 @@ export default function ProblemDetail({
           if (!signal.aborted) setProblemError("Problem not found.");
         }
       } catch (err) {
-        if (
-          signal.aborted ||
-          err.name === "CanceledError" ||
-          err.code === "ERR_CANCELED"
-        ) {
+        if (signal.aborted || err.name === "CanceledError" || err.code === "ERR_CANCELED") {
           return;
         }
         setProblemError(
-          err.userMessage ||
-            err.response?.data?.message ||
-            err.message ||
-            "Failed to load problem."
+          err.userMessage || err.response?.data?.message || err.message || "Failed to load problem."
         );
       } finally {
         if (!signal.aborted) setIsLoadingProblem(false);
@@ -234,11 +225,7 @@ export default function ProblemDetail({
             setSubmissionsList(data.submissions || []);
           }
         } catch (err) {
-          if (
-            signal.aborted ||
-            err.name === "CanceledError" ||
-            err.code === "ERR_CANCELED"
-          ) {
+          if (signal.aborted || err.name === "CanceledError" || err.code === "ERR_CANCELED") {
             return;
           }
           setSubmissionsList([]);
@@ -392,14 +379,10 @@ export default function ProblemDetail({
 
       let finalResult = data.submission || data;
       const initialStatus = finalResult?.status || data.status;
-      const submissionId =
-        data.submissionId || finalResult?.id || finalResult?._id;
+      const submissionId = data.submissionId || finalResult?.id || finalResult?._id;
 
       // Backend returns 202 Accepted with Pending/Queued while BullMQ evaluates in background
-      if (
-        submissionId &&
-        (initialStatus === "Pending" || initialStatus === "Queued")
-      ) {
+      if (submissionId && (initialStatus === "Pending" || initialStatus === "Queued")) {
         finalResult = await waitForSubmissionResultApi(submissionId, {
           signal: controller.signal,
         });
@@ -665,9 +648,7 @@ export default function ProblemDetail({
             {leftTab === "description" && (
               <div className="space-y-5">
                 <div className="space-y-2 border-b border-border pb-4">
-                  <h1 className="text-xl font-bold tracking-tight text-white">
-                    {problem.title}
-                  </h1>
+                  <h1 className="text-xl font-bold tracking-tight text-white">{problem.title}</h1>
 
                   <div className="flex flex-wrap items-center gap-2">
                     <DifficultyBadge difficulty={problem.difficulty} />
@@ -690,25 +671,31 @@ export default function ProblemDetail({
                     remarkPlugins={[remarkGfm, remarkMath]}
                     rehypePlugins={[rehypeKatex]}
                     components={{
-                      p: ({ node, ...props }) => (
+                      p: ({ node: _node, ...props }) => (
                         <p className="mb-3 leading-relaxed" {...props} />
                       ),
-                      ul: ({ node, ...props }) => (
+                      ul: ({ node: _node, ...props }) => (
                         <ul className="list-disc pl-5 mb-3 space-y-1 text-gray-300" {...props} />
                       ),
-                      ol: ({ node, ...props }) => (
+                      ol: ({ node: _node, ...props }) => (
                         <ol className="list-decimal pl-5 mb-3 space-y-1 text-gray-300" {...props} />
                       ),
-                      li: ({ node, ...props }) => (
+                      li: ({ node: _node, ...props }) => (
                         <li className="leading-relaxed" {...props} />
                       ),
-                      strong: ({ node, ...props }) => (
+                      strong: ({ node: _node, ...props }) => (
                         <strong className="font-semibold text-white" {...props} />
                       ),
-                      em: ({ node, ...props }) => (
+                      em: ({ node: _node, ...props }) => (
                         <em className="italic text-gray-200" {...props} />
                       ),
-                      code: ({ node, inline, className, children, ...props }) => (
+                      code: ({
+                        node: _node,
+                        inline: _inline,
+                        className: _className,
+                        children,
+                        ...props
+                      }) => (
                         <code
                           className="px-1.5 py-0.5 rounded text-[12px] font-mono bg-panel-subtle border border-border text-brand"
                           {...props}
@@ -716,13 +703,13 @@ export default function ProblemDetail({
                           {children}
                         </code>
                       ),
-                      pre: ({ node, ...props }) => (
+                      pre: ({ node: _node, ...props }) => (
                         <pre
                           className="p-3 my-3 bg-panel-subtle border border-border rounded-lg overflow-x-auto font-mono text-xs text-gray-200"
                           {...props}
                         />
                       ),
-                      table: ({ node, ...props }) => (
+                      table: ({ node: _node, ...props }) => (
                         <div className="overflow-x-auto my-3">
                           <table
                             className="w-full text-left border-collapse border border-border"
@@ -730,19 +717,19 @@ export default function ProblemDetail({
                           />
                         </div>
                       ),
-                      th: ({ node, ...props }) => (
+                      th: ({ node: _node, ...props }) => (
                         <th
                           className="border border-border bg-panel px-3 py-1.5 text-xs font-semibold text-white"
                           {...props}
                         />
                       ),
-                      td: ({ node, ...props }) => (
+                      td: ({ node: _node, ...props }) => (
                         <td
                           className="border border-border px-3 py-1.5 text-xs text-gray-300"
                           {...props}
                         />
                       ),
-                      blockquote: ({ node, ...props }) => (
+                      blockquote: ({ node: _node, ...props }) => (
                         <blockquote
                           className="border-l-2 border-brand pl-3 py-1 my-2 text-gray-400 italic"
                           {...props}
@@ -755,39 +742,38 @@ export default function ProblemDetail({
                 </div>
 
                 {/* Example Test Cases */}
-                {Array.isArray(problem.visibleTestCases) &&
-                  problem.visibleTestCases.length > 0 && (
-                    <div className="space-y-3 pt-3 border-t border-border">
-                      <h3 className="font-semibold text-xs text-gray-300 uppercase tracking-wider">
-                        Examples
-                      </h3>
+                {Array.isArray(problem.visibleTestCases) && problem.visibleTestCases.length > 0 && (
+                  <div className="space-y-3 pt-3 border-t border-border">
+                    <h3 className="font-semibold text-xs text-gray-300 uppercase tracking-wider">
+                      Examples
+                    </h3>
 
-                      {problem.visibleTestCases.map((tc, idx) => (
-                        <div
-                          key={idx}
-                          className="bg-panel-subtle border border-border rounded-lg p-3 space-y-1.5 text-xs font-mono"
-                        >
-                          <div className="text-gray-400 font-sans font-semibold text-[11px]">
-                            Example {idx + 1}:
-                          </div>
-                          <div>
-                            <span className="text-gray-500 font-sans">Input: </span>
-                            <span className="text-white">{tc.input}</span>
-                          </div>
-                          <div>
-                            <span className="text-gray-500 font-sans">Output: </span>
-                            <span className="text-easy">{tc.output}</span>
-                          </div>
-                          {tc.explanation && (
-                            <div className="text-gray-400 font-sans pt-1">
-                              <span className="text-gray-500">Explanation: </span>
-                              {tc.explanation}
-                            </div>
-                          )}
+                    {problem.visibleTestCases.map((tc, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-panel-subtle border border-border rounded-lg p-3 space-y-1.5 text-xs font-mono"
+                      >
+                        <div className="text-gray-400 font-sans font-semibold text-[11px]">
+                          Example {idx + 1}:
                         </div>
-                      ))}
-                    </div>
-                  )}
+                        <div>
+                          <span className="text-gray-500 font-sans">Input: </span>
+                          <span className="text-white">{tc.input}</span>
+                        </div>
+                        <div>
+                          <span className="text-gray-500 font-sans">Output: </span>
+                          <span className="text-easy">{tc.output}</span>
+                        </div>
+                        {tc.explanation && (
+                          <div className="text-gray-400 font-sans pt-1">
+                            <span className="text-gray-500">Explanation: </span>
+                            {tc.explanation}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -812,9 +798,7 @@ export default function ProblemDetail({
                         <Video className="w-3.5 h-3.5" />
                       </div>
                       <div>
-                        <h3 className="font-bold text-xs text-white">
-                          Video Walkthrough
-                        </h3>
+                        <h3 className="font-bold text-xs text-white">Video Walkthrough</h3>
                         <p className="text-[11px] text-gray-400">
                           Official in-depth solution walkthrough
                         </p>
@@ -850,6 +834,7 @@ export default function ProblemDetail({
                           className="w-full h-full object-contain"
                           preload="metadata"
                         >
+                          <track kind="captions" />
                           Your browser does not support HTML5 video streaming.
                         </video>
                       </div>
@@ -879,7 +864,8 @@ export default function ProblemDetail({
                 <div className="bg-panel-subtle p-4 rounded-lg border border-border space-y-1.5 text-xs">
                   <div className="font-semibold text-white">Intuition</div>
                   <p className="text-gray-300 leading-relaxed">
-                    Identify the optimal data structures and time complexity based on problem constraints ({problem.tags?.join(", ") || "algorithm"}).
+                    Identify the optimal data structures and time complexity based on problem
+                    constraints ({problem.tags?.join(", ") || "algorithm"}).
                   </p>
                 </div>
 
@@ -915,9 +901,7 @@ export default function ProblemDetail({
                     <History className="w-4 h-4 text-brand" />
                     Submission History
                   </h2>
-                  <p className="text-xs text-gray-400">
-                    Past evaluations and runtime records.
-                  </p>
+                  <p className="text-xs text-gray-400">Past evaluations and runtime records.</p>
                 </div>
 
                 {!isAuthenticated ? (
@@ -955,9 +939,7 @@ export default function ProblemDetail({
                             <tr key={sub._id || idx} className="hover:bg-panel-hover/50">
                               <td className="py-2.5 px-3">
                                 <span
-                                  className={`font-semibold ${
-                                    isAcc ? "text-easy" : "text-hard"
-                                  }`}
+                                  className={`font-semibold ${isAcc ? "text-easy" : "text-hard"}`}
                                 >
                                   {sub.status}
                                 </span>
@@ -1110,28 +1092,25 @@ export default function ProblemDetail({
                   </div>
 
                   {/* Active Case Details */}
-                  {problem.visibleTestCases &&
-                    problem.visibleTestCases[activeTestCaseIndex] && (
-                      <div className="space-y-2">
-                        <div>
-                          <span className="text-[11px] text-gray-400 block mb-1">
-                            Input:
-                          </span>
-                          <div className="bg-canvas p-2.5 rounded border border-border font-mono text-xs text-gray-200 whitespace-pre">
-                            {problem.visibleTestCases[activeTestCaseIndex].input}
-                          </div>
-                        </div>
-
-                        <div>
-                          <span className="text-[11px] text-gray-400 block mb-1">
-                            Expected Output:
-                          </span>
-                          <div className="bg-canvas p-2.5 rounded border border-border font-mono text-xs text-easy whitespace-pre">
-                            {problem.visibleTestCases[activeTestCaseIndex].output}
-                          </div>
+                  {problem.visibleTestCases && problem.visibleTestCases[activeTestCaseIndex] && (
+                    <div className="space-y-2">
+                      <div>
+                        <span className="text-[11px] text-gray-400 block mb-1">Input:</span>
+                        <div className="bg-canvas p-2.5 rounded border border-border font-mono text-xs text-gray-200 whitespace-pre">
+                          {problem.visibleTestCases[activeTestCaseIndex].input}
                         </div>
                       </div>
-                    )}
+
+                      <div>
+                        <span className="text-[11px] text-gray-400 block mb-1">
+                          Expected Output:
+                        </span>
+                        <div className="bg-canvas p-2.5 rounded border border-border font-mono text-xs text-easy whitespace-pre">
+                          {problem.visibleTestCases[activeTestCaseIndex].output}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1199,11 +1178,9 @@ export default function ProblemDetail({
                         </strong>
                       </div>
 
-                      {(submissionResult.errorMessage ||
-                        submissionResult.compileOutput) && (
+                      {(submissionResult.errorMessage || submissionResult.compileOutput) && (
                         <div className="bg-rose-500/10 text-hard border border-rose-500/25 p-2.5 rounded text-xs whitespace-pre-wrap font-mono">
-                          {submissionResult.errorMessage ||
-                            submissionResult.compileOutput}
+                          {submissionResult.errorMessage || submissionResult.compileOutput}
                         </div>
                       )}
                     </div>
@@ -1213,9 +1190,7 @@ export default function ProblemDetail({
                       <div className="flex items-center justify-between border-b border-border pb-2">
                         <span
                           className={`text-base font-bold ${
-                            runResult.status === "Accepted"
-                              ? "text-easy"
-                              : "text-hard"
+                            runResult.status === "Accepted" ? "text-easy" : "text-hard"
                           }`}
                         >
                           {runResult.status}
@@ -1283,7 +1258,8 @@ export default function ProblemDetail({
                     </div>
                   ) : (
                     <div className="text-center py-8 text-gray-500 text-xs">
-                      Click <strong>Run</strong> to test example cases or <strong>Submit</strong> to evaluate all test cases.
+                      Click <strong>Run</strong> to test example cases or <strong>Submit</strong> to
+                      evaluate all test cases.
                     </div>
                   )}
                 </div>

@@ -1,24 +1,13 @@
 import React, { useState, useEffect, Suspense, lazy } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Toaster } from "sonner";
-import {
-  Routes,
-  Route,
-  Link,
-  useLocation,
-  useNavigate,
-  Navigate,
-} from "react-router-dom";
+import { Routes, Route, Link, useLocation, useNavigate, Navigate } from "react-router-dom";
 import Home from "./components/Home";
 import NotFound from "./components/NotFound";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Logo from "./components/Logo";
 import { checkAuth, logoutUser } from "./store/authSlice";
-import {
-  LogOut,
-  Shield,
-  Bot,
-} from "lucide-react";
+import { LogOut, Shield, Bot } from "lucide-react";
 
 // Code-split heavy routes and components so Monaco Editor & Admin tools only download on demand
 const ProblemDetail = lazy(() => import("./components/ProblemDetail"));
@@ -44,9 +33,7 @@ function RouteLoadingFallback() {
  * Redirects unauthenticated users to /login and non-admin users to /.
  */
 function AdminRoute({ children }) {
-  const { user, isAuthenticated, isCheckingAuth } = useSelector(
-    (state) => state.auth
-  );
+  const { user, isAuthenticated, isCheckingAuth } = useSelector((state) => state.auth);
   const location = useLocation();
 
   if (isCheckingAuth) {
@@ -69,9 +56,7 @@ function AdminRoute({ children }) {
  * Redirects logged-in users away from /login and /signup.
  */
 function GuestRoute({ children }) {
-  const { user, isAuthenticated, isCheckingAuth } = useSelector(
-    (state) => state.auth
-  );
+  const { user, isAuthenticated, isCheckingAuth } = useSelector((state) => state.auth);
 
   if (isCheckingAuth) {
     return null;
@@ -89,9 +74,7 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const { user, isAuthenticated, isCheckingAuth } = useSelector(
-    (state) => state.auth
-  );
+  const { user, isAuthenticated, isCheckingAuth } = useSelector((state) => state.auth);
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isSlowBoot, setIsSlowBoot] = useState(false);
@@ -104,7 +87,6 @@ export default function App() {
   // Show a cold-start hint if initial auth check takes more than 4 seconds
   useEffect(() => {
     if (!isCheckingAuth) {
-      setIsSlowBoot(false);
       return;
     }
     const timer = setTimeout(() => setIsSlowBoot(true), 4000);
@@ -135,8 +117,7 @@ export default function App() {
 
   const isAdmin = isAuthenticated && user?.role === "admin";
   const isProblemDetail =
-    location.pathname.startsWith("/problem/") &&
-    location.pathname !== "/problem/create";
+    location.pathname.startsWith("/problem/") && location.pathname !== "/problem/create";
 
   return (
     <div className="min-h-screen bg-canvas text-primary flex flex-col">
@@ -174,8 +155,7 @@ export default function App() {
                 <Link
                   to="/admin"
                   className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
-                    location.pathname === "/admin" ||
-                    location.pathname === "/problem/create"
+                    location.pathname === "/admin" || location.pathname === "/problem/create"
                       ? "bg-brand/12 text-brand font-medium border border-brand/25"
                       : "text-secondary hover:text-primary hover:bg-panel/60 border border-transparent"
                   }`}
@@ -320,9 +300,7 @@ export default function App() {
             >
               <span className="w-2 h-2 rounded-full bg-brand shrink-0" />
               <Bot className="w-4 h-4 text-primary group-hover:text-brand transition-colors" />
-              <span className="text-xs font-medium tracking-tight">
-                DSA Tutor
-              </span>
+              <span className="text-xs font-medium tracking-tight">DSA Tutor</span>
             </button>
           )}
         </div>

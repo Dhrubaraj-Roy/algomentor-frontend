@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import {
   Send,
@@ -13,12 +13,30 @@ import {
   X,
 } from "lucide-react";
 import { sendChatMessageApi } from "../lib/api";
-import {
-  addChatMessage,
-  setChatMessages,
-} from "../store/chatSlice";
+import { addChatMessage, setChatMessages } from "../store/chatSlice";
 import { copyToClipboard } from "../lib/clipboard";
 import FormattedMessage from "./FormattedMessage";
+
+const createTimedMessage = (prefix, role, text) => ({
+  id: `${prefix}-${Date.now()}`,
+  role,
+  text,
+  timestamp: new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  }),
+});
+
+const buildInitialMessage = ({ isAuthenticated, firstName, problemTitle }) => {
+  if (!isAuthenticated) {
+    return "Hello! Please sign in to consult with the DSA Tutor on algorithmic concepts and code evaluations.";
+  }
+  const studentName = firstName || "there";
+  if (problemTitle) {
+    return `Hi ${studentName}! I'm your DSA Tutor. Working on "${problemTitle}"? Feel free to ask about the optimal algorithm, time/space complexity, or debugging your solution!`;
+  }
+  return `Hi ${studentName}! I'm your DSA Tutor. Ask me any question about Data Structures, Algorithms, or your code.`;
+};
 
 export default function ChatInterface({
   problem = null,
@@ -32,25 +50,20 @@ export default function ChatInterface({
 
   // Channel ID for conversation persistence
   const channelId = problem?._id || problem?.id || "global";
-  const rawChannelMessages = useSelector(
-    (state) => state.chat.conversations[channelId]
-  );
+  const rawChannelMessages = useSelector((state) => state.chat.conversations[channelId]);
 
   const [copiedMessageId, setCopiedMessageId] = useState(null);
 
-  const getInitialMessage = () => {
-    if (!isAuthenticated) {
-      return "Hello! Please sign in to consult with the DSA Tutor on algorithmic concepts and code evaluations.";
-    }
-    const studentName = user?.firstName ? user.firstName : "there";
-    if (problem?.title) {
-      return `Hi ${studentName}! I'm your DSA Tutor. Working on "${problem.title}"? Feel free to ask about the optimal algorithm, time/space complexity, or debugging your solution!`;
-    }
-    return `Hi ${studentName}! I'm your DSA Tutor. Ask me any question about Data Structures, Algorithms, or your code.`;
-  };
+  const initialMessage = buildInitialMessage({
+    isAuthenticated,
+    firstName: user?.firstName,
+    problemTitle: problem?.title,
+  });
+
+  const hasChannelMessages = Boolean(rawChannelMessages && rawChannelMessages.length > 0);
 
   useEffect(() => {
-    if (!rawChannelMessages || rawChannelMessages.length === 0) {
+    if (!hasChannelMessages) {
       dispatch(
         setChatMessages({
           channelId,
@@ -58,26 +71,29 @@ export default function ChatInterface({
             {
               id: `welcome-${channelId}`,
               role: "teacher",
-              text: getInitialMessage(),
+              text: initialMessage,
               timestamp: "Just now",
             },
           ],
         })
       );
     }
-  }, [channelId, isAuthenticated]);
+  }, [channelId, dispatch, hasChannelMessages, initialMessage]);
 
-  const messages =
-    rawChannelMessages && rawChannelMessages.length > 0
-      ? rawChannelMessages
-      : [
-          {
-            id: `welcome-${channelId}`,
-            role: "teacher",
-            text: getInitialMessage(),
-            timestamp: "Just now",
-          },
-        ];
+  const messages = useMemo(
+    () =>
+      rawChannelMessages && rawChannelMessages.length > 0
+        ? rawChannelMessages
+        : [
+            {
+              id: `welcome-${channelId}`,
+              role: "teacher",
+              text: initialMessage,
+              timestamp: "Just now",
+            },
+          ],
+    [channelId, initialMessage, rawChannelMessages]
+  );
 
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -122,28 +138,16 @@ export default function ChatInterface({
     if (!textToSend || isTyping) return;
 
     if (!isAuthenticated) {
-      const authNotice = {
-        id: `auth-notice-${Date.now()}`,
-        role: "teacher",
-        text: "Please sign in to your account to chat with the DSA Tutor.",
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
+      const authNotice = createTimedMessage(
+        "auth-notice",
+        "teacher",
+        "Please sign in to your account to chat with the DSA Tutor."
+      );
       dispatch(addChatMessage({ channelId, message: authNotice }));
       return;
     }
 
-    const userMsg = {
-      id: `user-${Date.now()}`,
-      role: "user",
-      text: textToSend,
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
+    const userMsg = createTimedMessage("user", "user", textToSend);
 
     dispatch(addChatMessage({ channelId, message: userMsg }));
     setInput("");
@@ -163,20 +167,9 @@ export default function ChatInterface({
         language: language || null,
       });
 
-      const replyText =
-        apiResponse?.reply ||
-        apiResponse?.message ||
-        "No response from DSA Tutor.";
+      const replyText = apiResponse?.reply || apiResponse?.message || "No response from DSA Tutor.";
 
-      const teacherMsg = {
-        id: `teacher-${Date.now()}`,
-        role: "teacher",
-        text: replyText,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
+      const teacherMsg = createTimedMessage("teacher", "teacher", replyText);
 
       dispatch(addChatMessage({ channelId, message: teacherMsg }));
     } catch (err) {
@@ -189,15 +182,7 @@ export default function ChatInterface({
         errorText = `Error: ${err.response.data.message}`;
       }
 
-      const errorMsg = {
-        id: `error-${Date.now()}`,
-        role: "teacher",
-        text: errorText,
-        timestamp: new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
+      const errorMsg = createTimedMessage("error", "teacher", errorText);
       dispatch(addChatMessage({ channelId, message: errorMsg }));
     } finally {
       setIsTyping(false);
@@ -212,7 +197,7 @@ export default function ChatInterface({
           {
             id: `reset-${Date.now()}`,
             role: "teacher",
-            text: getInitialMessage(),
+            text: initialMessage,
             timestamp: "Just now",
           },
         ],
@@ -229,9 +214,7 @@ export default function ChatInterface({
             <Bot className="w-3.5 h-3.5" />
           </div>
           <div className="flex items-center gap-2 truncate">
-            <span className="font-semibold text-white truncate">
-              DSA Tutor
-            </span>
+            <span className="font-semibold text-white truncate">DSA Tutor</span>
             <span
               className={`text-[10px] font-medium px-1.5 py-0.2 rounded-full border ${
                 isAuthenticated
@@ -275,15 +258,11 @@ export default function ChatInterface({
           return (
             <div
               key={msg.id}
-              className={`flex flex-col space-y-1 ${
-                isTeacher ? "items-start" : "items-end"
-              }`}
+              className={`flex flex-col space-y-1 ${isTeacher ? "items-start" : "items-end"}`}
             >
               {/* Message Meta */}
               <div className="flex items-center gap-1.5 text-[10px] text-gray-400 px-1">
-                <span className="font-medium text-gray-300">
-                  {isTeacher ? "DSA Tutor" : "You"}
-                </span>
+                <span className="font-medium text-gray-300">{isTeacher ? "DSA Tutor" : "You"}</span>
                 <span>•</span>
                 <span>{msg.timestamp}</span>
 
@@ -318,9 +297,7 @@ export default function ChatInterface({
         {/* Typing indicator */}
         {isTyping && (
           <div className="flex flex-col items-start space-y-1">
-            <div className="text-[10px] text-secondary px-1">
-              DSA Tutor • Thinking...
-            </div>
+            <div className="text-[10px] text-secondary px-1">DSA Tutor • Thinking...</div>
             <div className="p-2.5 rounded-2xl rounded-bl-sm bg-panel border border-border text-xs text-secondary flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-brand animate-ping"></div>
               <span>Thinking about your question...</span>

@@ -65,17 +65,20 @@ export default function ConfirmModal({
   const VariantIcon = currentVariant.Icon;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
-      onClick={() => !isLoading && onCancel()}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity animate-in fade-in duration-150">
+      <button
+        type="button"
+        aria-label="Close modal"
+        tabIndex={-1}
+        onClick={() => !isLoading && onCancel()}
+        className="fixed inset-0 bg-black/70 backdrop-blur-xs cursor-default"
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-desc"
-        className="w-full max-w-md bg-panel border border-border rounded-xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150 text-primary"
-        onClick={(e) => e.stopPropagation()}
+        className="relative z-10 w-full max-w-md bg-panel border border-border rounded-xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150 text-primary"
       >
         <div className="flex items-start gap-4">
           <div
@@ -85,16 +88,10 @@ export default function ConfirmModal({
           </div>
 
           <div className="flex-1 min-w-0">
-            <h3
-              id="confirm-modal-title"
-              className="text-base font-bold text-white tracking-tight"
-            >
+            <h3 id="confirm-modal-title" className="text-base font-bold text-white tracking-tight">
               {title}
             </h3>
-            <div
-              id="confirm-modal-desc"
-              className="text-xs text-gray-300 mt-1.5 leading-relaxed"
-            >
+            <div id="confirm-modal-desc" className="text-xs text-gray-300 mt-1.5 leading-relaxed">
               {message}
             </div>
           </div>

@@ -44,7 +44,8 @@ export default function Login({ onSwitchToSignup }) {
         reset();
         navigate(result.payload?.user?.role === "admin" ? "/admin" : "/");
       } else {
-        const errorMsg = result.payload || "Invalid credentials. Please verify your email and password.";
+        const errorMsg =
+          result.payload || "Invalid credentials. Please verify your email and password.";
         setServerError(errorMsg);
       }
     } catch (err) {
@@ -60,9 +61,7 @@ export default function Login({ onSwitchToSignup }) {
         {/* Header & Logo */}
         <div className="text-center space-y-2.5">
           <Logo className="w-10 h-10 mx-auto" />
-          <h1 className="text-xl font-semibold tracking-tight text-white">
-            Sign in to AlgoMentor
-          </h1>
+          <h1 className="text-xl font-semibold tracking-tight text-white">Sign in to AlgoMentor</h1>
           <p className="text-xs text-secondary">
             Practice problems, build streaks, and prepare for interviews.
           </p>
@@ -114,9 +113,7 @@ export default function Login({ onSwitchToSignup }) {
               />
             </div>
             {errors.email && (
-              <span className="text-[11px] text-hard block">
-                {errors.email.message}
-              </span>
+              <span className="text-[11px] text-hard block">{errors.email.message}</span>
             )}
           </div>
 
@@ -152,13 +149,15 @@ export default function Login({ onSwitchToSignup }) {
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                {showPassword ? (
+                  <EyeOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5" />
+                )}
               </button>
             </div>
             {errors.password && (
-              <span className="text-[11px] text-hard block">
-                {errors.password.message}
-              </span>
+              <span className="text-[11px] text-hard block">{errors.password.message}</span>
             )}
           </div>
 

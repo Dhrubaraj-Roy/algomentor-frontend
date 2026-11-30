@@ -57,8 +57,6 @@ const chatSlice = createSlice({
   },
 });
 
-export const { addChatMessage, setChatMessages, clearChatConversation } =
-  chatSlice.actions;
+export const { addChatMessage, setChatMessages, clearChatConversation } = chatSlice.actions;
 
 export default chatSlice.reducer;
-

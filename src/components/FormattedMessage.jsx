@@ -24,9 +24,7 @@ export function CodeBlockItem({ language = "code", code = "" }) {
       <div className="bg-panel-header px-3 py-1.5 flex items-center justify-between border-b border-border select-none">
         <div className="flex items-center gap-2">
           <Terminal className="w-3.5 h-3.5 text-brand" />
-          <span className="text-[11px] font-sans font-medium text-gray-400">
-            {displayLang}
-          </span>
+          <span className="text-[11px] font-sans font-medium text-gray-400">{displayLang}</span>
         </div>
 
         {/* Copy Button */}
@@ -52,9 +50,7 @@ export function CodeBlockItem({ language = "code", code = "" }) {
 
       {/* Code Content */}
       <div className="p-3 overflow-x-auto leading-relaxed select-text text-[12px] bg-canvas font-mono">
-        <pre className="m-0 p-0 whitespace-pre text-gray-200 selection:bg-brand/20">
-          {code}
-        </pre>
+        <pre className="m-0 p-0 whitespace-pre text-gray-200 selection:bg-brand/20">{code}</pre>
       </div>
     </div>
   );
@@ -148,9 +144,7 @@ function TextBlock({ content }) {
   const flushQuoteBuffer = () => {
     if (quoteBuffer.length > 0) {
       const fullQuote = quoteBuffer.join("\n");
-      elements.push(
-        <BlockQuoteItem key={`quote-${elements.length}`} text={fullQuote} />
-      );
+      elements.push(<BlockQuoteItem key={`quote-${elements.length}`} text={fullQuote} />);
       quoteBuffer = [];
     }
   };
@@ -174,10 +168,7 @@ function TextBlock({ content }) {
 
     if (trimmed.startsWith("### ")) {
       elements.push(
-        <h4
-          key={`h4-${i}`}
-          className="font-bold text-xs text-white mt-2 mb-1 tracking-tight"
-        >
+        <h4 key={`h4-${i}`} className="font-bold text-xs text-white mt-2 mb-1 tracking-tight">
           {renderInlineText(trimmed.replace(/^###\s+/, ""))}
         </h4>
       );
@@ -185,10 +176,7 @@ function TextBlock({ content }) {
     }
     if (trimmed.startsWith("## ")) {
       elements.push(
-        <h3
-          key={`h3-${i}`}
-          className="font-bold text-sm text-white mt-2.5 mb-1 tracking-tight"
-        >
+        <h3 key={`h3-${i}`} className="font-bold text-sm text-white mt-2.5 mb-1 tracking-tight">
           {renderInlineText(trimmed.replace(/^##\s+/, ""))}
         </h3>
       );
@@ -196,10 +184,7 @@ function TextBlock({ content }) {
     }
     if (trimmed.startsWith("# ")) {
       elements.push(
-        <h2
-          key={`h2-${i}`}
-          className="font-bold text-base text-white mt-3 mb-1.5 tracking-tight"
-        >
+        <h2 key={`h2-${i}`} className="font-bold text-base text-white mt-3 mb-1.5 tracking-tight">
           {renderInlineText(trimmed.replace(/^#\s+/, ""))}
         </h2>
       );
@@ -281,13 +266,7 @@ export default function FormattedMessage({ text = "" }) {
     <div className="w-full break-words">
       {segments.map((seg, idx) => {
         if (seg.type === "code") {
-          return (
-            <CodeBlockItem
-              key={`code-${idx}`}
-              language={seg.language}
-              code={seg.code}
-            />
-          );
+          return <CodeBlockItem key={`code-${idx}`} language={seg.language} code={seg.code} />;
         }
         return <TextBlock key={`text-${idx}`} content={seg.content} />;
       })}

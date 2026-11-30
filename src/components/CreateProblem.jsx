@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { createProblem } from "../store/problemSlice";
@@ -31,7 +31,6 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
     control,
     handleSubmit,
     reset,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(createProblemSchema),
@@ -77,8 +76,8 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
 
   // Language tab state
   const [activeLangTab, setActiveLangTab] = useState("python");
-  const pythonRefCodeValue = watch("pythonRefCode");
-  const cppRefCodeValue = watch("cppRefCode");
+  const pythonRefCodeValue = useWatch({ control, name: "pythonRefCode" });
+  const cppRefCodeValue = useWatch({ control, name: "cppRefCode" });
 
   // JSON Import Modal state
   const [isJsonModalOpen, setIsJsonModalOpen] = useState(false);
@@ -294,9 +293,7 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
       </div>
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">
-          Create New Problem
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white">Create New Problem</h1>
         <p className="text-xs text-gray-400 mt-1">
           Add problem description, 2 visible examples, 2 hidden test cases, and reference solution.
         </p>
@@ -326,8 +323,11 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
         {/* Title and Difficulty */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2 space-y-1">
-            <label className="text-gray-300 font-medium">Problem Title *</label>
+            <label htmlFor="create-problem-title" className="text-gray-300 font-medium">
+              Problem Title *
+            </label>
             <input
+              id="create-problem-title"
               type="text"
               placeholder="e.g. Valid Parentheses"
               {...register("title")}
@@ -346,8 +346,11 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
           </div>
 
           <div className="space-y-1">
-            <label className="text-gray-300 font-medium">Difficulty *</label>
+            <label htmlFor="create-problem-difficulty" className="text-gray-300 font-medium">
+              Difficulty *
+            </label>
             <select
+              id="create-problem-difficulty"
               {...register("difficulty")}
               className={`w-full h-8 px-2 bg-panel-subtle border rounded text-white focus:outline-none capitalize cursor-pointer transition-colors ${
                 errors.difficulty
@@ -370,8 +373,11 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
 
         {/* Description */}
         <div className="space-y-1">
-          <label className="text-gray-300 font-medium">Description & Constraints *</label>
+          <label htmlFor="create-problem-description" className="text-gray-300 font-medium">
+            Description & Constraints *
+          </label>
           <textarea
+            id="create-problem-description"
             rows={5}
             placeholder="Problem description, input/output specifications, constraints..."
             {...register("description")}
@@ -391,8 +397,11 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
 
         {/* Tags */}
         <div className="space-y-1">
-          <label className="text-gray-300 font-medium">Topic Tags (comma-separated)</label>
+          <label htmlFor="create-problem-tags" className="text-gray-300 font-medium">
+            Topic Tags (comma-separated)
+          </label>
           <input
+            id="create-problem-tags"
             type="text"
             placeholder="e.g. stack, string, hash-table"
             {...register("tags")}
@@ -407,16 +416,12 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
               <span className="font-semibold text-white">
                 Visible Test Cases ({visibleFields.length})
               </span>
-              <span className="text-[11px] text-gray-400 ml-2">
-                (2 required)
-              </span>
+              <span className="text-[11px] text-gray-400 ml-2">(2 required)</span>
             </div>
 
             <button
               type="button"
-              onClick={() =>
-                appendVisible({ input: "", output: "", explanation: "" })
-              }
+              onClick={() => appendVisible({ input: "", output: "", explanation: "" })}
               className="px-2.5 py-1 rounded bg-panel-subtle hover:bg-panel-hover border border-border-subtle text-gray-200 text-xs flex items-center gap-1 transition-colors"
             >
               <Plus className="w-3.5 h-3.5 text-brand" />
@@ -463,8 +468,14 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-gray-400 text-[11px]">Input *</label>
+                      <label
+                        htmlFor={`visible-input-${index}`}
+                        className="text-gray-400 text-[11px]"
+                      >
+                        Input *
+                      </label>
                       <textarea
+                        id={`visible-input-${index}`}
                         rows={2}
                         placeholder="Input..."
                         {...register(`visibleTestCases.${index}.input`)}
@@ -483,8 +494,14 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-gray-400 text-[11px]">Expected Output *</label>
+                      <label
+                        htmlFor={`visible-output-${index}`}
+                        className="text-gray-400 text-[11px]"
+                      >
+                        Expected Output *
+                      </label>
                       <textarea
+                        id={`visible-output-${index}`}
                         rows={2}
                         placeholder="Output..."
                         {...register(`visibleTestCases.${index}.output`)}
@@ -504,8 +521,14 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-gray-400 text-[11px]">Explanation (Optional)</label>
+                    <label
+                      htmlFor={`visible-explanation-${index}`}
+                      className="text-gray-400 text-[11px]"
+                    >
+                      Explanation (Optional)
+                    </label>
                     <input
+                      id={`visible-explanation-${index}`}
                       type="text"
                       placeholder="Why this output is expected..."
                       {...register(`visibleTestCases.${index}.explanation`)}
@@ -525,9 +548,7 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
               <span className="font-semibold text-white">
                 Hidden Test Cases ({hiddenFields.length})
               </span>
-              <span className="text-[11px] text-gray-400 ml-2">
-                (2 required)
-              </span>
+              <span className="text-[11px] text-gray-400 ml-2">(2 required)</span>
             </div>
 
             <button
@@ -579,8 +600,14 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-gray-400 text-[11px]">Hidden Input *</label>
+                      <label
+                        htmlFor={`hidden-input-${index}`}
+                        className="text-gray-400 text-[11px]"
+                      >
+                        Hidden Input *
+                      </label>
                       <textarea
+                        id={`hidden-input-${index}`}
                         rows={2}
                         placeholder="Input..."
                         {...register(`hiddenTestCases.${index}.input`)}
@@ -599,8 +626,14 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-gray-400 text-[11px]">Hidden Expected Output *</label>
+                      <label
+                        htmlFor={`hidden-output-${index}`}
+                        className="text-gray-400 text-[11px]"
+                      >
+                        Hidden Expected Output *
+                      </label>
                       <textarea
+                        id={`hidden-output-${index}`}
                         rows={2}
                         placeholder="Output..."
                         {...register(`hiddenTestCases.${index}.output`)}
@@ -676,10 +709,11 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
           {activeLangTab === "python" && (
             <div className="space-y-3 bg-panel-subtle p-4 rounded-lg border border-border">
               <div className="space-y-1">
-                <label className="text-gray-300 font-medium">
+                <label htmlFor="python-ref-code" className="text-gray-300 font-medium">
                   Python Complete Reference Solution *
                 </label>
                 <textarea
+                  id="python-ref-code"
                   rows={8}
                   placeholder="Complete reference code..."
                   {...register("pythonRefCode")}
@@ -688,10 +722,11 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
               </div>
 
               <div className="space-y-1">
-                <label className="text-gray-300 font-medium">
+                <label htmlFor="python-start-code" className="text-gray-300 font-medium">
                   Python Starter Code (Shown to users)
                 </label>
                 <textarea
+                  id="python-start-code"
                   rows={5}
                   placeholder="Starter template code..."
                   {...register("pythonStartCode")}
@@ -705,10 +740,11 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
           {activeLangTab === "cpp" && (
             <div className="space-y-3 bg-panel-subtle p-4 rounded-lg border border-border">
               <div className="space-y-1">
-                <label className="text-gray-300 font-medium">
+                <label htmlFor="cpp-ref-code" className="text-gray-300 font-medium">
                   C++ Complete Reference Solution *
                 </label>
                 <textarea
+                  id="cpp-ref-code"
                   rows={8}
                   placeholder="#include <iostream>&#10;using namespace std;&#10;..."
                   {...register("cppRefCode")}
@@ -717,10 +753,11 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
               </div>
 
               <div className="space-y-1">
-                <label className="text-gray-300 font-medium">
+                <label htmlFor="cpp-start-code" className="text-gray-300 font-medium">
                   C++ Starter Code (Shown to users)
                 </label>
                 <textarea
+                  id="cpp-start-code"
                   rows={5}
                   placeholder="#include <iostream>&#10;..."
                   {...register("cppStartCode")}
@@ -773,7 +810,8 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
 
             <div className="p-4 space-y-3 overflow-y-auto flex-1">
               <p className="text-gray-400 text-xs">
-                Paste JSON containing fields like title, description, visibleTestCases, hiddenTestCases, and referenceSolution.
+                Paste JSON containing fields like title, description, visibleTestCases,
+                hiddenTestCases, and referenceSolution.
               </p>
 
               {jsonError && (

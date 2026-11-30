@@ -20,12 +20,7 @@ import {
 // Maximum video file size allowed: 100 MB
 const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
 
-export default function VideoUploadModal({
-  problem,
-  isOpen,
-  onClose,
-  onVideoUpdated,
-}) {
+export default function VideoUploadModal({ problem, isOpen, onClose, onVideoUpdated }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileError, setFileError] = useState(null);
   const [existingVideo, setExistingVideo] = useState(null);
@@ -45,13 +40,6 @@ export default function VideoUploadModal({
 
   const fileInputRef = useRef(null);
 
-  useEffect(() => {
-    if (isOpen && problem?._id) {
-      loadExistingVideo(problem._id);
-      resetUploadState();
-    }
-  }, [isOpen, problem?._id]);
-
   const resetUploadState = () => {
     setSelectedFile(null);
     setFileError(null);
@@ -67,17 +55,36 @@ export default function VideoUploadModal({
     }
   };
 
-  const loadExistingVideo = async (problemId) => {
-    setIsLoadingExisting(true);
-    try {
-      const data = await fetchVideoByProblemId(problemId);
-      setExistingVideo(data?.video || null);
-    } catch (err) {
-      setExistingVideo(null);
-    } finally {
-      setIsLoadingExisting(false);
-    }
-  };
+  useEffect(() => {
+    if (!isOpen || !problem?._id) return;
+    let cancelled = false;
+
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      resetUploadState();
+      setIsLoadingExisting(true);
+      fetchVideoByProblemId(problem._id)
+        .then((data) => {
+          if (!cancelled) {
+            setExistingVideo(data?.video || null);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setExistingVideo(null);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setIsLoadingExisting(false);
+          }
+        });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, problem?._id]);
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -148,23 +155,17 @@ export default function VideoUploadModal({
       setUploadStep(3);
       setStatusMessage("Uploading video directly to Cloudinary...");
 
-      const cloudinaryResponse = await axios.post(
-        signatureData.uploadUrl,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-          onUploadProgress: (progressEvent) => {
-            if (progressEvent.total) {
-              const percent = Math.round(
-                (progressEvent.loaded * 100) / progressEvent.total
-              );
-              setUploadProgress(percent);
-            }
-          },
-        }
-      );
+      const cloudinaryResponse = await axios.post(signatureData.uploadUrl, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+        onUploadProgress: (progressEvent) => {
+          if (progressEvent.total) {
+            const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            setUploadProgress(percent);
+          }
+        },
+      });
 
       const uploadedData = cloudinaryResponse.data;
       if (!uploadedData?.secure_url && !uploadedData?.url) {
@@ -226,9 +227,7 @@ export default function VideoUploadModal({
       }
     } catch (err) {
       console.error("Video delete error:", err);
-      setErrorMessage(
-        err.response?.data?.message || err.message || "Failed to delete video."
-      );
+      setErrorMessage(err.response?.data?.message || err.message || "Failed to delete video.");
     } finally {
       setIsDeleting(false);
     }
@@ -246,9 +245,7 @@ export default function VideoUploadModal({
               <Video className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-semibold text-white text-sm">
-                Solution Video
-              </div>
+              <div className="font-semibold text-white text-sm">Solution Video</div>
               <p className="text-[11px] text-gray-400 truncate max-w-md">
                 {problem?.title || "Problem Solution"}
               </p>
@@ -289,9 +286,7 @@ export default function VideoUploadModal({
             /* Existing Video View */
             <div className="space-y-4">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="font-medium text-easy">
-                  Active Solution Video
-                </span>
+                <span className="font-medium text-easy">Active Solution Video</span>
                 <span className="text-gray-400">
                   Uploaded: {new Date(existingVideo.createdAt).toLocaleDateString()}
                 </span>
@@ -306,6 +301,7 @@ export default function VideoUploadModal({
                   className="w-full h-full object-contain"
                   preload="metadata"
                 >
+                  <track kind="captions" />
                   Your browser does not support HTML5 video.
                 </video>
               </div>
@@ -385,9 +381,17 @@ export default function VideoUploadModal({
             /* Upload New Video Form */
             <div className="space-y-4">
               <div
+                role="button"
+                tabIndex={0}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleDrop}
                 onClick={() => !isUploading && fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if ((e.key === "Enter" || e.key === " ") && !isUploading) {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
                 className={`border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer ${
                   selectedFile
                     ? "border-brand bg-brand/5"
@@ -405,7 +409,9 @@ export default function VideoUploadModal({
                   <UploadCloud className="w-6 h-6" />
                 </div>
                 <div className="font-semibold text-xs text-white mb-1">
-                  {selectedFile ? "Replace Selected Video File" : "Choose a video file or drag and drop"}
+                  {selectedFile
+                    ? "Replace Selected Video File"
+                    : "Choose a video file or drag and drop"}
                 </div>
                 <p className="text-[11px] text-gray-400">
                   MP4, WebM, MOV, or MKV (Maximum file size: <strong>100 MB</strong>)
@@ -415,9 +421,7 @@ export default function VideoUploadModal({
               {selectedFile && (
                 <div className="p-3 bg-panel-subtle rounded-lg border border-border flex items-center justify-between">
                   <div className="overflow-hidden">
-                    <p className="font-semibold text-white truncate text-xs">
-                      {selectedFile.name}
-                    </p>
+                    <p className="font-semibold text-white truncate text-xs">{selectedFile.name}</p>
                     <p className="text-[11px] text-gray-400">
                       {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
                     </p>
@@ -447,9 +451,7 @@ export default function VideoUploadModal({
               {isUploading && (
                 <div className="space-y-2 p-3 bg-panel-subtle rounded-lg border border-border">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-white">
-                      {statusMessage}
-                    </span>
+                    <span className="text-white">{statusMessage}</span>
                     <span className="text-brand font-semibold">
                       {uploadStep === 3 ? `${uploadProgress}%` : "Processing"}
                     </span>
@@ -471,9 +473,7 @@ export default function VideoUploadModal({
 
         {/* Footer */}
         <div className="p-3.5 border-t border-border flex items-center justify-between bg-panel-header">
-          <span className="text-[11px] text-gray-500">
-            Maximum file size: 100 MB
-          </span>
+          <span className="text-[11px] text-gray-500">Maximum file size: 100 MB</span>
           <div className="flex items-center gap-2">
             <button
               type="button"

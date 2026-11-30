@@ -72,9 +72,7 @@ export default class ErrorBoundary extends Component {
 
             <div className="space-y-1.5">
               <h2 className="text-base font-bold text-white">{title}</h2>
-              <p className="text-xs text-gray-400 leading-relaxed">
-                {message}
-              </p>
+              <p className="text-xs text-gray-400 leading-relaxed">{message}</p>
             </div>
 
             {this.state.error?.message && (
