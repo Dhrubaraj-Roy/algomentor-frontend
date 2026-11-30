@@ -3,11 +3,11 @@ import { AlertCircle, CheckCircle2, X } from "lucide-react";
 
 const VARIANT_STYLES = {
   error: {
-    container: "bg-rose-500/10 border-rose-500/25 text-hard",
+    container: "bg-hard/10 border-hard/25 text-hard",
     Icon: AlertCircle,
   },
   success: {
-    container: "bg-emerald-500/10 border-emerald-500/25 text-easy",
+    container: "bg-easy/10 border-easy/25 text-easy",
     Icon: CheckCircle2,
   },
 };
@@ -32,7 +32,7 @@ export default function Alert({ variant = "error", children, onDismiss = null, c
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss alert"
-          className="text-gray-400 hover:text-white shrink-0 cursor-pointer"
+          className="text-secondary hover:text-heading shrink-0 cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>

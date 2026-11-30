@@ -110,12 +110,12 @@ export default function AdminPanel() {
   if (!isAuthenticated || user?.role !== "admin") {
     return (
       <div className="max-w-md mx-auto my-20 p-8 bg-panel rounded-xl border border-border text-center space-y-4">
-        <div className="w-12 h-12 bg-rose-500/10 text-hard rounded-full flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 bg-hard/10 text-hard rounded-full flex items-center justify-center mx-auto">
           <AlertTriangle className="w-6 h-6" />
         </div>
         <div>
-          <h2 className="text-base font-bold text-white">Access Denied</h2>
-          <p className="text-xs text-gray-400 mt-1">
+          <h2 className="text-base font-bold text-heading">Access Denied</h2>
+          <p className="text-xs text-secondary mt-1">
             Only users with administrative privileges can access the Admin Dashboard.
           </p>
         </div>
@@ -323,10 +323,10 @@ export default function AdminPanel() {
               <ShieldCheck className="w-3.5 h-3.5" />
               Admin
             </span>
-            <span className="text-xs text-gray-400">{user?.emailId || user?.email}</span>
+            <span className="text-xs text-secondary">{user?.emailId || user?.email}</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Problem Management</h1>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-heading">Problem Management</h1>
+          <p className="text-xs text-secondary mt-0.5">
             Create new challenges, edit problem definitions, or manage solution videos.
           </p>
         </div>
@@ -405,7 +405,7 @@ export default function AdminPanel() {
         message={
           <>
             Are you sure you want to delete{" "}
-            <span className="font-semibold text-white">"{deleteModal.problemTitle}"</span>? This
+            <span className="font-semibold text-heading">"{deleteModal.problemTitle}"</span>? This
             action is permanent and cannot be undone. All user submissions and video solutions for
             this problem will also be affected.
           </>

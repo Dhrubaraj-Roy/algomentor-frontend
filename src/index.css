@@ -1,6 +1,18 @@
 @import "tailwindcss";
 
 @theme {
+  /* Font Families */
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono: "Fira Code", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Sub-xs Typography Scale */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 0.875rem;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+
   /* Pure Carbon / Obsidian Canvas (Antigravity + ChatGPT dark hierarchy, zero blue tint) */
   --color-canvas: #0d0d0f;
   --color-canvas-subtle: #111114;
@@ -22,13 +34,19 @@
   --color-border-muted: #1b1b1f;
   --color-border-focus: #3fb950;
 
-  /* AlgoMentor Brand Accent (GitHub Emerald Green — no LeetCode yellow, no AI blue) */
+  /* AlgoMentor Brand Accent (GitHub Emerald Green) */
   --color-brand: #3fb950;
   --color-brand-hover: #2ea043;
   --color-brand-active: #238636;
   --color-brand-muted: rgba(63, 185, 80, 0.14);
 
-  /* Problem Difficulty & Semantic Status (No yellow/amber, no blue) */
+  /* High-Contrast Accent & Button Ink Tokens */
+  --color-accent-ink: #f4f4f5;
+  --color-accent-ink-hover: #ffffff;
+  --color-on-accent: #0d0d0f;
+  --color-on-brand: #ffffff;
+
+  /* Problem Difficulty & Semantic Status */
   --color-easy: #3fb950;
   --color-easy-hover: #2ea043;
   --color-easy-muted: rgba(63, 185, 80, 0.14);
@@ -41,7 +59,8 @@
   --color-hard-hover: #da3633;
   --color-hard-muted: rgba(248, 81, 73, 0.14);
 
-  /* Typography */
+  /* Typography Color Tokens */
+  --color-heading: #ffffff;
   --color-primary: #ececef;
   --color-secondary: #9b9ba4;
   --color-muted: #6e6e77;
@@ -61,43 +80,11 @@
   --border: var(--color-border);
 }
 
-/* Light Mode Overrides Ready */
-[data-theme="light"] {
-  --color-canvas: #fafafa;
-  --color-canvas-subtle: #ffffff;
-  --color-canvas-muted: #f0f0f2;
-
-  --color-panel: #ffffff;
-  --color-panel-subtle: #f4f4f5;
-  --color-panel-header: #f8f8fa;
-  --color-panel-elevated: #ffffff;
-  --color-panel-hover: #f1f1f4;
-  --color-panel-active: #e4e4e7;
-  --color-panel-border: #e4e4e7;
-  --color-panel-border-subtle: #d4d4d8;
-
-  --color-border: #e4e4e7;
-  --color-border-subtle: #d4d4d8;
-  --color-border-muted: #f4f4f5;
-
-  --color-primary: #18181b;
-  --color-secondary: #52525b;
-  --color-muted: #71717a;
-}
-
 @layer base {
   body {
     background-color: var(--color-canvas, #0d0d0f);
     color: var(--color-primary, #ececef);
-    font-family:
-      "Inter",
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      "Helvetica Neue",
-      Arial,
-      sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -120,6 +107,6 @@
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #45454d;
+    background: var(--color-muted);
   }
 }

@@ -12,8 +12,8 @@ export default function Pagination({ page, totalPages, totalItems = null, onPage
   return (
     <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-panel-subtle text-xs text-secondary">
       <span>
-        Page <strong className="text-white font-mono">{page}</strong> of{" "}
-        <strong className="text-white font-mono">{totalPages}</strong>
+        Page <strong className="text-heading font-mono">{page}</strong> of{" "}
+        <strong className="text-heading font-mono">{totalPages}</strong>
         {totalItems !== null && (
           <span className="ml-2 text-muted font-mono">({totalItems} total)</span>
         )}
@@ -24,7 +24,7 @@ export default function Pagination({ page, totalPages, totalItems = null, onPage
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border bg-panel hover:bg-panel-hover text-primary hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border bg-panel hover:bg-panel-hover text-primary hover:text-heading disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
           <span>Previous</span>
@@ -34,7 +34,7 @@ export default function Pagination({ page, totalPages, totalItems = null, onPage
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border bg-panel hover:bg-panel-hover text-primary hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border bg-panel hover:bg-panel-hover text-primary hover:text-heading disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
         >
           <span>Next</span>
           <ChevronRight className="w-3.5 h-3.5" />

@@ -2,14 +2,14 @@ import React from "react";
 import Spinner from "./Spinner";
 
 const VARIANT_CLASSES = {
-  primary: "bg-[#f4f4f5] hover:bg-white text-[#0d0d0f] font-semibold",
+  primary: "bg-accent-ink hover:bg-accent-ink-hover text-on-accent font-semibold",
   secondary:
-    "bg-panel-subtle hover:bg-panel-hover text-gray-300 hover:text-white border border-border",
+    "bg-panel-subtle hover:bg-panel-hover text-primary hover:text-heading border border-border",
   elevated:
     "bg-panel-elevated hover:bg-panel-hover text-primary border border-border-subtle font-medium",
-  success: "bg-[#238636] hover:bg-[#2ea043] border border-[#3fb950]/35 text-white font-semibold",
-  danger: "bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-hard font-semibold",
-  ghost: "text-gray-400 hover:text-white hover:bg-panel-hover",
+  success: "bg-brand-active hover:bg-brand-hover border border-brand/35 text-heading font-semibold",
+  danger: "bg-hard/10 hover:bg-hard/20 border border-hard/30 text-hard font-semibold",
+  ghost: "text-secondary hover:text-heading hover:bg-panel-hover",
 };
 
 const SIZE_CLASSES = {

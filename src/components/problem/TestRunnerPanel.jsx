@@ -27,8 +27,8 @@ export default function TestRunnerPanel({
             onClick={() => onTabChange("testcase")}
             className={`px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
               consoleTab === "testcase"
-                ? "bg-panel text-white font-semibold"
-                : "text-gray-400 hover:text-white"
+                ? "bg-panel text-heading font-semibold"
+                : "text-secondary hover:text-heading"
             }`}
           >
             Testcase
@@ -38,8 +38,8 @@ export default function TestRunnerPanel({
             onClick={() => onTabChange("result")}
             className={`px-3 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
               consoleTab === "result"
-                ? "bg-panel text-white font-semibold"
-                : "text-gray-400 hover:text-white"
+                ? "bg-panel text-heading font-semibold"
+                : "text-secondary hover:text-heading"
             }`}
           >
             Test Result
@@ -64,10 +64,10 @@ export default function TestRunnerPanel({
                   key={idx}
                   type="button"
                   onClick={() => onSelectTestCase(idx)}
-                  className={`px-2.5 py-1 rounded text-[11px] transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded text-caption transition-colors cursor-pointer ${
                     activeTestCaseIndex === idx
-                      ? "bg-border text-white font-semibold border border-border-subtle"
-                      : "bg-panel-subtle text-gray-400 hover:bg-panel-hover border border-border"
+                      ? "bg-border text-heading font-semibold border border-border-subtle"
+                      : "bg-panel-subtle text-secondary hover:bg-panel-hover border border-border"
                   }`}
                 >
                   Case {idx + 1}
@@ -78,14 +78,14 @@ export default function TestRunnerPanel({
             {visibleTestCases && visibleTestCases[activeTestCaseIndex] && (
               <div className="space-y-2">
                 <div>
-                  <span className="text-[11px] text-gray-400 block mb-1">Input:</span>
-                  <div className="bg-canvas p-2.5 rounded border border-border font-mono text-xs text-gray-200 whitespace-pre">
+                  <span className="text-caption text-secondary block mb-1">Input:</span>
+                  <div className="bg-canvas p-2.5 rounded border border-border font-mono text-xs text-primary whitespace-pre">
                     {visibleTestCases[activeTestCaseIndex].input}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-[11px] text-gray-400 block mb-1">Expected Output:</span>
+                  <span className="text-caption text-secondary block mb-1">Expected Output:</span>
                   <div className="bg-canvas p-2.5 rounded border border-border font-mono text-xs text-easy whitespace-pre">
                     {visibleTestCases[activeTestCaseIndex].output}
                   </div>
@@ -102,7 +102,7 @@ export default function TestRunnerPanel({
                 <span className="whitespace-pre-wrap">{actionError}</span>
               </Alert>
             ) : isRunning || isSubmitting ? (
-              <div className="flex flex-col items-center justify-center py-8 space-y-2 text-gray-400">
+              <div className="flex flex-col items-center justify-center py-8 space-y-2 text-secondary">
                 <Spinner size="md" />
                 <p className="text-xs">Evaluating code against test cases...</p>
               </div>
@@ -132,31 +132,31 @@ export default function TestRunnerPanel({
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-gray-400">
+                  <div className="flex items-center gap-3 text-xs text-secondary">
                     {submissionResult.time && (
                       <span className="flex items-center gap-1 font-mono">
-                        <Clock className="w-3 h-3 text-gray-400" />
+                        <Clock className="w-3 h-3 text-secondary" />
                         {submissionResult.time}
                       </span>
                     )}
                     {submissionResult.memory && (
                       <span className="flex items-center gap-1 font-mono">
-                        <Cpu className="w-3 h-3 text-gray-400" />
+                        <Cpu className="w-3 h-3 text-secondary" />
                         {submissionResult.memory}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="text-xs text-gray-300">
+                <div className="text-xs text-primary">
                   Testcases passed:{" "}
-                  <strong className="text-white">
+                  <strong className="text-heading">
                     {submissionResult.testCasesPassed ?? 0} / {submissionResult.totalTestCases ?? 0}
                   </strong>
                 </div>
 
                 {(submissionResult.errorMessage || submissionResult.compileOutput) && (
-                  <div className="bg-rose-500/10 text-hard border border-rose-500/25 p-2.5 rounded text-xs whitespace-pre-wrap font-mono">
+                  <div className="bg-hard/10 text-hard border border-hard/25 p-2.5 rounded text-xs whitespace-pre-wrap font-mono">
                     {submissionResult.errorMessage || submissionResult.compileOutput}
                   </div>
                 )}
@@ -172,16 +172,16 @@ export default function TestRunnerPanel({
                     {runResult.status}
                   </span>
 
-                  <div className="flex items-center gap-3 text-xs text-gray-400">
+                  <div className="flex items-center gap-3 text-xs text-secondary">
                     {runResult.runtime && (
                       <span className="flex items-center gap-1 font-mono">
-                        <Clock className="w-3 h-3 text-gray-400" />
+                        <Clock className="w-3 h-3 text-secondary" />
                         {runResult.runtime}
                       </span>
                     )}
                     {runResult.memory && (
                       <span className="flex items-center gap-1 font-mono">
-                        <Cpu className="w-3 h-3 text-gray-400" />
+                        <Cpu className="w-3 h-3 text-secondary" />
                         {runResult.memory}
                       </span>
                     )}
@@ -196,7 +196,7 @@ export default function TestRunnerPanel({
                         className="p-2.5 rounded bg-canvas border border-border space-y-1 font-mono text-xs"
                       >
                         <div className="flex items-center justify-between font-sans">
-                          <span className="font-semibold text-gray-300">
+                          <span className="font-semibold text-primary">
                             Case {res.testCase || rIdx + 1}
                           </span>
                           <span
@@ -206,21 +206,21 @@ export default function TestRunnerPanel({
                           </span>
                         </div>
                         <div>
-                          <span className="text-gray-500">Input: </span>
+                          <span className="text-muted">Input: </span>
                           {res.input}
                         </div>
                         <div>
-                          <span className="text-gray-500">Output: </span>
+                          <span className="text-muted">Output: </span>
                           <span className={res.passed ? "text-easy" : "text-hard"}>
                             {res.actualOutput || "(No output)"}
                           </span>
                         </div>
                         <div>
-                          <span className="text-gray-500">Expected: </span>
+                          <span className="text-muted">Expected: </span>
                           {res.expectedOutput}
                         </div>
                         {res.error && (
-                          <div className="text-hard text-[11px] whitespace-pre-wrap mt-1">
+                          <div className="text-hard text-caption whitespace-pre-wrap mt-1">
                             {res.error}
                           </div>
                         )}
@@ -230,7 +230,7 @@ export default function TestRunnerPanel({
                 )}
               </div>
             ) : (
-              <div className="text-center py-8 text-gray-500 text-xs">
+              <div className="text-center py-8 text-muted text-xs">
                 Click <strong>Run</strong> to test example cases or <strong>Submit</strong> to
                 evaluate all test cases.
               </div>

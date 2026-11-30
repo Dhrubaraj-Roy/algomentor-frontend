@@ -11,7 +11,7 @@ const SIZE_CLASSES = {
 const VARIANT_CLASSES = {
   brand: "border-brand border-t-transparent",
   dark: "border-black border-t-transparent",
-  white: "border-white border-t-transparent",
+  white: "border-on-brand border-t-transparent",
   primary: "border-primary border-t-transparent",
 };
 

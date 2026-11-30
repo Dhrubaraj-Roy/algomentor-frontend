@@ -39,19 +39,19 @@ export function CodeBlockItem({ language = "code", code = "" }) {
   const displayLang = (language || "CODE").toUpperCase();
 
   return (
-    <div className="my-2.5 rounded-lg overflow-hidden border border-border bg-canvas text-neutral-100 text-xs font-mono shadow-xs">
+    <div className="my-2.5 rounded-lg overflow-hidden border border-border bg-canvas text-primary text-xs font-mono shadow-xs">
       {/* Code Header Bar */}
       <div className="bg-panel-header px-3 py-1.5 flex items-center justify-between border-b border-border select-none">
         <div className="flex items-center gap-2">
           <Terminal className="w-3.5 h-3.5 text-brand" />
-          <span className="text-[11px] font-sans font-medium text-gray-400">{displayLang}</span>
+          <span className="text-caption font-sans font-medium text-secondary">{displayLang}</span>
         </div>
 
         {/* Copy Button */}
         <button
           type="button"
           onClick={handleCopy}
-          className="h-5 px-2 rounded text-[11px] gap-1 text-gray-400 hover:text-white hover:bg-panel-hover transition-all flex items-center font-sans"
+          className="h-5 px-2 rounded text-caption gap-1 text-secondary hover:text-heading hover:bg-panel-hover transition-all flex items-center font-sans"
           title="Copy code to clipboard"
         >
           {copied ? (
@@ -69,8 +69,8 @@ export function CodeBlockItem({ language = "code", code = "" }) {
       </div>
 
       {/* Code Content */}
-      <div className="p-3 overflow-x-auto leading-relaxed select-text text-[12px] bg-canvas font-mono">
-        <pre className="m-0 p-0 whitespace-pre text-gray-200 selection:bg-brand/20">{code}</pre>
+      <div className="p-3 overflow-x-auto leading-relaxed select-text text-xs bg-canvas font-mono">
+        <pre className="m-0 p-0 whitespace-pre text-primary selection:bg-brand/20">{code}</pre>
       </div>
     </div>
   );
@@ -85,7 +85,7 @@ export function BlockQuoteItem({ text = "" }) {
   const handleCopy = () => copyText(text);
 
   return (
-    <div className="relative group my-2 border-l-2 border-brand bg-panel-subtle py-2 px-3 rounded-r-md text-xs text-gray-200">
+    <div className="relative group my-2 border-l-2 border-brand bg-panel-subtle py-2 px-3 rounded-r-md text-xs text-primary">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-1.5 flex-1 min-w-0">
           <Quote className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5 opacity-80" />
@@ -95,7 +95,7 @@ export function BlockQuoteItem({ text = "" }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="h-5 px-1.5 rounded text-[10px] gap-1 shrink-0 bg-panel hover:bg-panel-hover border border-border-subtle text-gray-400 hover:text-white transition-all flex items-center"
+          className="h-5 px-1.5 rounded text-2xs gap-1 shrink-0 bg-panel hover:bg-panel-hover border border-border-subtle text-secondary hover:text-heading transition-all flex items-center"
           title="Copy quote"
         >
           {copied ? (
@@ -129,7 +129,7 @@ function renderInlineText(text) {
       return (
         <code
           key={pIdx}
-          className="px-1.5 py-0.5 mx-0.5 rounded bg-panel-subtle text-brand font-mono text-[11px] border border-border font-semibold inline-block select-all"
+          className="px-1.5 py-0.5 mx-0.5 rounded bg-panel-subtle text-brand font-mono text-caption border border-border font-semibold inline-block select-all"
         >
           {inlineCode}
         </code>
@@ -140,7 +140,7 @@ function renderInlineText(text) {
     return boldParts.map((bPart, bIdx) => {
       if (bPart.startsWith("**") && bPart.endsWith("**") && bPart.length > 4) {
         return (
-          <strong key={`${pIdx}-${bIdx}`} className="font-semibold text-white">
+          <strong key={`${pIdx}-${bIdx}`} className="font-semibold text-heading">
             {bPart.slice(2, -2)}
           </strong>
         );
@@ -182,7 +182,7 @@ function TextBlock({ content }) {
 
     if (trimmed.startsWith("### ")) {
       elements.push(
-        <h4 key={`h4-${i}`} className="font-bold text-xs text-white mt-2 mb-1 tracking-tight">
+        <h4 key={`h4-${i}`} className="font-bold text-xs text-heading mt-2 mb-1 tracking-tight">
           {renderInlineText(trimmed.replace(/^###\s+/, ""))}
         </h4>
       );
@@ -190,7 +190,7 @@ function TextBlock({ content }) {
     }
     if (trimmed.startsWith("## ")) {
       elements.push(
-        <h3 key={`h3-${i}`} className="font-bold text-sm text-white mt-2.5 mb-1 tracking-tight">
+        <h3 key={`h3-${i}`} className="font-bold text-sm text-heading mt-2.5 mb-1 tracking-tight">
           {renderInlineText(trimmed.replace(/^##\s+/, ""))}
         </h3>
       );
@@ -198,7 +198,7 @@ function TextBlock({ content }) {
     }
     if (trimmed.startsWith("# ")) {
       elements.push(
-        <h2 key={`h2-${i}`} className="font-bold text-base text-white mt-3 mb-1.5 tracking-tight">
+        <h2 key={`h2-${i}`} className="font-bold text-base text-heading mt-3 mb-1.5 tracking-tight">
           {renderInlineText(trimmed.replace(/^#\s+/, ""))}
         </h2>
       );
@@ -212,10 +212,10 @@ function TextBlock({ content }) {
       const listContent = trimmed.replace(/^(-|\*|\d+\.)\s+/, "");
       elements.push(
         <div key={`li-${i}`} className="flex items-start gap-2 my-0.5 pl-1">
-          <span className="text-brand text-[10px] mt-0.5 select-none font-mono">
+          <span className="text-brand text-2xs mt-0.5 select-none font-mono">
             {isBullet ? "•" : trimmed.match(/^\d+\./)[0]}
           </span>
-          <div className="flex-1 leading-relaxed text-xs text-gray-200">
+          <div className="flex-1 leading-relaxed text-xs text-primary">
             {renderInlineText(listContent)}
           </div>
         </div>
@@ -224,7 +224,7 @@ function TextBlock({ content }) {
     }
 
     elements.push(
-      <p key={`p-${i}`} className="leading-relaxed my-0.5 text-gray-200">
+      <p key={`p-${i}`} className="leading-relaxed my-0.5 text-primary">
         {renderInlineText(line)}
       </p>
     );

@@ -388,7 +388,7 @@ export default function ProblemDetail({ problemId: propProblemId }) {
     return (
       <div className="h-screen bg-canvas flex flex-col items-center justify-center space-y-3">
         <Spinner size="xl" />
-        <p className="text-xs text-gray-400">Loading problem...</p>
+        <p className="text-xs text-secondary">Loading problem...</p>
       </div>
     );
   }
@@ -397,12 +397,12 @@ export default function ProblemDetail({ problemId: propProblemId }) {
     return (
       <div className="h-screen bg-canvas flex items-center justify-center p-4">
         <div className="max-w-md w-full p-6 bg-panel rounded-xl border border-border text-center space-y-4">
-          <div className="w-10 h-10 bg-rose-500/10 text-hard rounded-full flex items-center justify-center mx-auto">
+          <div className="w-10 h-10 bg-hard/10 text-hard rounded-full flex items-center justify-center mx-auto">
             <AlertCircle className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white">Problem not found</h2>
-            <p className="text-xs text-gray-400 mt-1">
+            <h2 className="text-base font-bold text-heading">Problem not found</h2>
+            <p className="text-xs text-secondary mt-1">
               {problemError || "The requested problem could not be located."}
             </p>
           </div>
@@ -434,7 +434,7 @@ export default function ProblemDetail({ problemId: propProblemId }) {
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="flex items-center gap-2 text-xs text-secondary hover:text-white transition-colors cursor-pointer shrink-0"
+            className="flex items-center gap-2 text-xs text-secondary hover:text-heading transition-colors cursor-pointer shrink-0"
             title="Return to Problem List"
           >
             <Logo className="w-5 h-5" />
@@ -445,7 +445,7 @@ export default function ProblemDetail({ problemId: propProblemId }) {
           <span className="text-border-subtle">/</span>
 
           <div className="flex items-center gap-2 truncate">
-            <span className="text-xs font-semibold text-white truncate max-w-[200px] sm:max-w-md">
+            <span className="text-xs font-semibold text-heading truncate max-w-[200px] sm:max-w-md">
               {problem.title}
             </span>
             <DifficultyBadge difficulty={problem.difficulty} />
@@ -482,7 +482,7 @@ export default function ProblemDetail({ problemId: propProblemId }) {
         <div className="flex items-center gap-2">
           {isAuthenticated && user ? (
             <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-panel border border-border text-xs text-secondary">
-              <div className="w-4 h-4 rounded-full bg-[#f4f4f5] text-[#0d0d0f] text-[10px] font-bold flex items-center justify-center">
+              <div className="w-4 h-4 rounded-full bg-accent-ink text-on-accent text-2xs font-bold flex items-center justify-center">
                 {(user.firstName || user.email || "U")[0].toUpperCase()}
               </div>
               <span className="truncate max-w-[100px] text-primary font-medium">
@@ -517,14 +517,14 @@ export default function ProblemDetail({ problemId: propProblemId }) {
                   onClick={() => setLeftTab(id)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-t text-xs font-medium transition-colors border-b-2 cursor-pointer ${
                     isActive
-                      ? `bg-panel ${accent ? "text-brand" : "text-white"} border-brand font-semibold`
-                      : `text-gray-400 ${accent ? "hover:text-brand" : "hover:text-white"} border-transparent`
+                      ? `bg-panel ${accent ? "text-brand" : "text-heading"} border-brand font-semibold`
+                      : `text-secondary ${accent ? "hover:text-brand" : "hover:text-heading"} border-transparent`
                   }`}
                 >
                   <TabIcon className="w-3.5 h-3.5" />
                   {label}
                   {badge && (
-                    <span className="text-[9px] font-bold px-1 rounded bg-brand/20 text-brand">
+                    <span className="text-2xs font-bold px-1 rounded bg-brand/20 text-brand">
                       {badge}
                     </span>
                   )}

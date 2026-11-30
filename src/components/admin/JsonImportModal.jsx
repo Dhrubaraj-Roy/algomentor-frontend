@@ -24,7 +24,7 @@ export default function JsonImportModal({
         className="bg-panel rounded-xl border border-border w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl text-xs"
       >
         <div className="p-4 border-b border-border flex items-center justify-between bg-panel-header">
-          <span id="json-import-title" className="font-bold text-white flex items-center gap-2">
+          <span id="json-import-title" className="font-bold text-heading flex items-center gap-2">
             <FileCode className="w-4 h-4 text-brand" />
             Import Problem JSON
           </span>
@@ -32,14 +32,14 @@ export default function JsonImportModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="text-gray-400 hover:text-white cursor-pointer"
+            className="text-secondary hover:text-heading cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-4 space-y-3 overflow-y-auto flex-1">
-          <p className="text-gray-400 text-xs">
+          <p className="text-secondary text-xs">
             Paste JSON containing fields like title, description, visibleTestCases, hiddenTestCases,
             and referenceSolution.
           </p>
@@ -52,7 +52,7 @@ export default function JsonImportModal({
             placeholder={`{\n  "title": "Two Sum",\n  "difficulty": "easy",\n  "description": "...",\n  "visibleTestCases": [...]\n}`}
             value={jsonInput}
             onChange={(e) => onChangeInput(e.target.value)}
-            className="w-full p-3 bg-panel-subtle border border-border rounded font-mono text-xs text-white leading-relaxed focus:outline-none focus:border-brand"
+            className="w-full p-3 bg-panel-subtle border border-border rounded font-mono text-xs text-heading leading-relaxed focus:outline-none focus:border-brand"
           />
         </div>
 

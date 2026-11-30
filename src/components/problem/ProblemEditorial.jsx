@@ -16,11 +16,11 @@ export default function ProblemEditorial({ problem, solutionVideo, isLoadingVide
   return (
     <div className="space-y-5">
       <div className="border-b border-border pb-3">
-        <h2 className="text-base font-bold text-white flex items-center gap-2">
+        <h2 className="text-base font-bold text-heading flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-brand" />
           Editorial & Solution
         </h2>
-        <p className="text-xs text-gray-400 mt-0.5">Algorithmic breakdown for {problem.title}.</p>
+        <p className="text-xs text-secondary mt-0.5">Algorithmic breakdown for {problem.title}.</p>
       </div>
 
       {/* Solution Video Walkthrough Card */}
@@ -31,14 +31,14 @@ export default function ProblemEditorial({ problem, solutionVideo, isLoadingVide
               <Video className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h3 className="font-bold text-xs text-white">Video Walkthrough</h3>
-              <p className="text-[11px] text-gray-400">Official in-depth solution walkthrough</p>
+              <h3 className="font-bold text-xs text-heading">Video Walkthrough</h3>
+              <p className="text-caption text-secondary">Official in-depth solution walkthrough</p>
             </div>
           </div>
 
           {solutionVideo && solutionVideo.duration > 0 && (
-            <div className="flex items-center gap-2 text-xs text-gray-400">
-              <span className="flex items-center gap-1 font-mono text-[11px]">
+            <div className="flex items-center gap-2 text-xs text-secondary">
+              <span className="flex items-center gap-1 font-mono text-caption">
                 <Clock className="w-3 h-3" />
                 {formatDuration(solutionVideo.duration)}
               </span>
@@ -47,7 +47,7 @@ export default function ProblemEditorial({ problem, solutionVideo, isLoadingVide
         </div>
 
         {isLoadingVideo ? (
-          <div className="py-8 flex flex-col items-center justify-center gap-2 text-xs text-gray-400">
+          <div className="py-8 flex flex-col items-center justify-center gap-2 text-xs text-secondary">
             <Spinner size="md" />
             <p>Loading video walkthrough...</p>
           </div>
@@ -67,7 +67,7 @@ export default function ProblemEditorial({ problem, solutionVideo, isLoadingVide
                 Your browser does not support HTML5 video streaming.
               </video>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-gray-400 pt-0.5">
+            <div className="flex items-center justify-between text-caption text-secondary pt-0.5">
               <span>
                 {solutionVideo.format?.toUpperCase() || "MP4"}{" "}
                 {solutionVideo.bytes > 0 &&
@@ -84,36 +84,36 @@ export default function ProblemEditorial({ problem, solutionVideo, isLoadingVide
             </div>
           </div>
         ) : (
-          <div className="py-6 px-4 rounded-lg border border-dashed border-border text-center text-xs text-gray-500">
+          <div className="py-6 px-4 rounded-lg border border-dashed border-border text-center text-xs text-muted">
             No video solution available for this problem yet.
           </div>
         )}
       </div>
 
       <div className="bg-panel-subtle p-4 rounded-lg border border-border space-y-1.5 text-xs">
-        <div className="font-semibold text-white">Intuition</div>
-        <p className="text-gray-300 leading-relaxed">
+        <div className="font-semibold text-heading">Intuition</div>
+        <p className="text-primary leading-relaxed">
           Identify the optimal data structures and time complexity based on problem constraints (
           {problem.tags?.join(", ") || "algorithm"}).
         </p>
       </div>
 
       <div className="bg-panel-subtle p-4 rounded-lg border border-border space-y-1 text-xs">
-        <div className="font-semibold text-white">Complexity Analysis</div>
-        <p className="text-gray-300">
+        <div className="font-semibold text-heading">Complexity Analysis</div>
+        <p className="text-primary">
           <strong>Time Complexity:</strong> Optimal time based on problem inputs.
         </p>
-        <p className="text-gray-300">
+        <p className="text-primary">
           <strong>Space Complexity:</strong> Auxiliary space for tracking state.
         </p>
       </div>
 
       {Array.isArray(problem.referenceSolution) && problem.referenceSolution.length > 0 && (
         <div className="bg-panel-subtle p-4 rounded-lg border border-border space-y-2 text-xs">
-          <div className="font-semibold text-white">
+          <div className="font-semibold text-heading">
             Reference Solution ({problem.referenceSolution[0].language})
           </div>
-          <pre className="bg-canvas-subtle p-3 rounded border border-border-muted font-mono text-[11px] overflow-x-auto text-gray-200 leading-relaxed">
+          <pre className="bg-canvas-subtle p-3 rounded border border-border-muted font-mono text-caption overflow-x-auto text-primary leading-relaxed">
             <code>{problem.referenceSolution[0].completeCode}</code>
           </pre>
         </div>

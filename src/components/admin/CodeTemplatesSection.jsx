@@ -38,8 +38,8 @@ export default function CodeTemplatesSection({
   return (
     <div className="space-y-3 pt-4 border-t border-border">
       <div>
-        <span className="font-semibold text-white">Code Templates</span>
-        <p className="text-[11px] text-gray-400">
+        <span className="font-semibold text-heading">Code Templates</span>
+        <p className="text-caption text-secondary">
           Provide complete reference code that solves the problem.
         </p>
       </div>
@@ -57,8 +57,8 @@ export default function CodeTemplatesSection({
             onClick={() => onTabChange(key)}
             className={`px-3 py-1 rounded font-medium transition-colors cursor-pointer ${
               activeLangTab === key
-                ? "bg-panel-elevated text-white"
-                : "text-gray-400 hover:text-white"
+                ? "bg-panel-elevated text-heading"
+                : "text-secondary hover:text-heading"
             }`}
           >
             {label}
@@ -69,7 +69,7 @@ export default function CodeTemplatesSection({
 
       <div className="space-y-3 bg-panel-subtle p-4 rounded-lg border border-border">
         <div className="space-y-1">
-          <label htmlFor={`${activeLangTab}-ref-code`} className="text-gray-300 font-medium">
+          <label htmlFor={`${activeLangTab}-ref-code`} className="text-primary font-medium">
             {current.refLabel}
           </label>
           <textarea
@@ -77,12 +77,12 @@ export default function CodeTemplatesSection({
             rows={8}
             placeholder={current.refPlaceholder}
             {...register(current.refName)}
-            className="w-full p-2.5 bg-canvas-subtle border border-border-muted rounded font-mono text-xs text-white leading-relaxed focus:outline-none focus:border-brand"
+            className="w-full p-2.5 bg-canvas-subtle border border-border-muted rounded font-mono text-xs text-heading leading-relaxed focus:outline-none focus:border-brand"
           />
         </div>
 
         <div className="space-y-1">
-          <label htmlFor={`${activeLangTab}-start-code`} className="text-gray-300 font-medium">
+          <label htmlFor={`${activeLangTab}-start-code`} className="text-primary font-medium">
             {current.startLabel}
           </label>
           <textarea
@@ -90,7 +90,7 @@ export default function CodeTemplatesSection({
             rows={5}
             placeholder={current.startPlaceholder}
             {...register(current.startName)}
-            className="w-full p-2.5 bg-canvas-subtle border border-border-muted rounded font-mono text-xs text-white leading-relaxed focus:outline-none focus:border-brand"
+            className="w-full p-2.5 bg-canvas-subtle border border-border-muted rounded font-mono text-xs text-heading leading-relaxed focus:outline-none focus:border-brand"
           />
         </div>
       </div>

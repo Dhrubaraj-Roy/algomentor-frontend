@@ -67,7 +67,9 @@ export default function Login() {
         {/* Header & Logo */}
         <div className="text-center space-y-2.5">
           <Logo className="w-10 h-10 mx-auto" />
-          <h1 className="text-xl font-semibold tracking-tight text-white">Sign in to AlgoMentor</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-heading">
+            Sign in to AlgoMentor
+          </h1>
           <p className="text-xs text-secondary">
             Practice problems, build streaks, and prepare for interviews.
           </p>
@@ -100,7 +102,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-heading cursor-pointer"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (

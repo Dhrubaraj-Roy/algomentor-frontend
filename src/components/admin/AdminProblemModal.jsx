@@ -16,13 +16,13 @@ function TestCaseSection({
   return (
     <div className="space-y-3 pt-3 border-t border-border">
       <div className="flex items-center justify-between">
-        <span className="font-semibold text-white">
+        <span className="font-semibold text-heading">
           {title} ({cases.length})
         </span>
         <button
           type="button"
           onClick={onAdd}
-          className="px-2 py-1 rounded bg-panel-subtle hover:bg-panel-hover border border-border text-gray-200 text-xs flex items-center gap-1 cursor-pointer"
+          className="px-2 py-1 rounded bg-panel-subtle hover:bg-panel-hover border border-border text-primary text-xs flex items-center gap-1 cursor-pointer"
         >
           <Plus className="w-3 h-3" />
           <span>{addLabel}</span>
@@ -34,7 +34,7 @@ function TestCaseSection({
           key={idx}
           className="p-3 rounded bg-panel-subtle border border-border space-y-2 text-xs"
         >
-          <div className="flex items-center justify-between text-gray-400">
+          <div className="flex items-center justify-between text-secondary">
             <span>
               {casePrefix} #{idx + 1}
             </span>
@@ -54,7 +54,7 @@ function TestCaseSection({
               placeholder={inputPlaceholder}
               value={tc.input}
               onChange={(e) => onChange(idx, "input", e.target.value)}
-              className="p-2 bg-panel border border-border rounded font-mono text-xs text-white"
+              className="p-2 bg-panel border border-border rounded font-mono text-xs text-heading"
             />
             <textarea
               rows={2}
@@ -109,14 +109,14 @@ export default function AdminProblemModal({
         className="bg-panel rounded-xl border border-border w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
       >
         <div className="p-4 border-b border-border flex items-center justify-between bg-panel-header">
-          <span id="admin-problem-modal-title" className="font-bold text-sm text-white">
+          <span id="admin-problem-modal-title" className="font-bold text-sm text-heading">
             {modalMode === "update" ? "Edit Problem" : "Create Problem"}
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="text-gray-400 hover:text-white cursor-pointer"
+            className="text-secondary hover:text-heading cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -127,7 +127,7 @@ export default function AdminProblemModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2 space-y-1">
-              <label htmlFor="admin-edit-title" className="text-gray-300 font-medium">
+              <label htmlFor="admin-edit-title" className="text-primary font-medium">
                 Title *
               </label>
               <input
@@ -137,19 +137,19 @@ export default function AdminProblemModal({
                 placeholder="e.g. Valid Parentheses"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full h-8 px-3 bg-panel-subtle border border-border rounded text-white focus:outline-none focus:border-brand"
+                className="w-full h-8 px-3 bg-panel-subtle border border-border rounded text-heading focus:outline-none focus:border-brand"
               />
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="admin-edit-difficulty" className="text-gray-300 font-medium">
+              <label htmlFor="admin-edit-difficulty" className="text-primary font-medium">
                 Difficulty *
               </label>
               <select
                 id="admin-edit-difficulty"
                 value={formData.difficulty}
                 onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                className="w-full h-8 px-2 bg-panel-subtle border border-border rounded text-white focus:outline-none focus:border-brand capitalize cursor-pointer"
+                className="w-full h-8 px-2 bg-panel-subtle border border-border rounded text-heading focus:outline-none focus:border-brand capitalize cursor-pointer"
               >
                 <option value="easy">Easy</option>
                 <option value="medium">Medium</option>
@@ -159,7 +159,7 @@ export default function AdminProblemModal({
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="admin-edit-description" className="text-gray-300 font-medium">
+            <label htmlFor="admin-edit-description" className="text-primary font-medium">
               Description *
             </label>
             <textarea
@@ -168,12 +168,12 @@ export default function AdminProblemModal({
               rows={4}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full p-2.5 bg-panel-subtle border border-border rounded text-white leading-relaxed focus:outline-none focus:border-brand"
+              className="w-full p-2.5 bg-panel-subtle border border-border rounded text-heading leading-relaxed focus:outline-none focus:border-brand"
             />
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="admin-edit-tags" className="text-gray-300 font-medium">
+            <label htmlFor="admin-edit-tags" className="text-primary font-medium">
               Tags (comma-separated)
             </label>
             <input
@@ -182,7 +182,7 @@ export default function AdminProblemModal({
               placeholder="e.g. stack, string, hash-table"
               value={formData.tags}
               onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-              className="w-full h-8 px-3 bg-panel-subtle border border-border rounded text-white focus:outline-none focus:border-brand"
+              className="w-full h-8 px-3 bg-panel-subtle border border-border rounded text-heading focus:outline-none focus:border-brand"
             />
           </div>
 
@@ -212,12 +212,12 @@ export default function AdminProblemModal({
 
           <div className="space-y-2 pt-3 border-t border-border">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-white">Reference Solution</span>
+              <span className="font-semibold text-heading">Reference Solution</span>
               <select
                 aria-label="Reference solution language"
                 value={formData.refLanguage}
                 onChange={(e) => setFormData({ ...formData, refLanguage: e.target.value })}
-                className="h-7 px-2 bg-panel-subtle border border-border rounded text-xs text-white"
+                className="h-7 px-2 bg-panel-subtle border border-border rounded text-xs text-heading"
               >
                 <option value="python">Python</option>
                 <option value="cpp">C++</option>
@@ -228,7 +228,7 @@ export default function AdminProblemModal({
               placeholder="Complete reference code..."
               value={formData.refCode}
               onChange={(e) => setFormData({ ...formData, refCode: e.target.value })}
-              className="w-full p-2.5 bg-canvas border border-border rounded font-mono text-xs text-gray-200 leading-relaxed focus:outline-none focus:border-brand"
+              className="w-full p-2.5 bg-canvas border border-border rounded font-mono text-xs text-primary leading-relaxed focus:outline-none focus:border-brand"
             />
           </div>
 

@@ -24,7 +24,7 @@ function RouteLoadingFallback() {
     <div className="min-h-[calc(100vh-52px)] bg-canvas flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
         <Spinner size="lg" />
-        <span className="text-xs text-gray-400">Loading view...</span>
+        <span className="text-xs text-secondary">Loading view...</span>
       </div>
     </div>
   );
@@ -124,9 +124,9 @@ export default function App() {
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3 text-center">
           <Spinner size="xl" />
-          <span className="text-xs text-gray-400">Loading AlgoMentor...</span>
+          <span className="text-xs text-secondary">Loading AlgoMentor...</span>
           {isSlowBoot && (
-            <span className="text-[11px] text-secondary max-w-xs">
+            <span className="text-caption text-secondary max-w-xs">
               Waking up backend server (30–60s on first visit)...
             </span>
           )}
@@ -152,7 +152,7 @@ export default function App() {
               className="flex items-center gap-2.5 select-none group"
             >
               <Logo className="w-6 h-6 shrink-0" />
-              <span className="font-semibold text-sm sm:text-[15px] tracking-tight text-primary group-hover:text-white transition-colors">
+              <span className="font-semibold text-sm sm:text-base tracking-tight text-primary group-hover:text-heading transition-colors">
                 AlgoMentor
               </span>
             </Link>
@@ -160,12 +160,12 @@ export default function App() {
             <span className="hidden sm:inline-block h-4 w-px bg-border" aria-hidden="true" />
 
             {/* Navigation Links */}
-            <nav className="hidden sm:flex items-center gap-1 text-[13px] font-medium">
+            <nav className="hidden sm:flex items-center gap-1 text-sm font-medium">
               <Link
                 to="/"
                 className={`px-3 py-1.5 rounded-lg transition-colors ${
                   location.pathname === "/"
-                    ? "bg-panel-elevated text-white font-medium border border-border"
+                    ? "bg-panel-elevated text-heading font-medium border border-border"
                     : "text-secondary hover:text-primary hover:bg-panel/60 border border-transparent"
                 }`}
               >
@@ -194,14 +194,14 @@ export default function App() {
               <div className="flex items-center gap-2.5">
                 {/* Profile Pill */}
                 <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-panel border border-border text-xs text-primary">
-                  <div className="w-5 h-5 rounded-full bg-[#f4f4f5] text-[#0d0d0f] font-semibold flex items-center justify-center text-[11px]">
+                  <div className="w-5 h-5 rounded-full bg-accent-ink text-on-accent font-semibold flex items-center justify-center text-caption">
                     {(user.firstName || user.email || "U")[0].toUpperCase()}
                   </div>
                   <span className="hidden sm:inline font-medium max-w-[120px] truncate">
                     {user.firstName || user.email}
                   </span>
                   {isAdmin && (
-                    <span className="text-[10px] font-semibold text-brand bg-brand/12 border border-brand/25 px-1.5 py-0.2 rounded-full">
+                    <span className="text-2xs font-semibold text-brand bg-brand/12 border border-brand/25 px-1.5 py-0.5 rounded-full">
                       Admin
                     </span>
                   )}
@@ -210,7 +210,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="px-2.5 py-1.5 rounded-lg text-xs text-secondary hover:text-white hover:bg-panel-hover border border-transparent hover:border-border transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg text-xs text-secondary hover:text-heading hover:bg-panel-hover border border-transparent hover:border-border transition-colors flex items-center gap-1.5 cursor-pointer"
                   title="Sign out"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -221,13 +221,13 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-secondary hover:text-white hover:bg-panel transition-colors"
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-secondary hover:text-heading hover:bg-panel transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/signup"
-                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f4f4f5] hover:bg-white text-[#0d0d0f] transition-colors"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-accent-ink hover:bg-accent-ink-hover text-on-accent transition-colors"
                 >
                   Register
                 </Link>
@@ -298,7 +298,7 @@ export default function App() {
             <div className="w-[380px] sm:w-[420px] h-[520px] max-w-[calc(100vw-2.5rem)] max-h-[calc(100vh-6rem)] shadow-2xl rounded-xl border border-border overflow-hidden flex flex-col bg-panel">
               <Suspense
                 fallback={
-                  <div className="flex-1 flex flex-col items-center justify-center gap-2 bg-panel text-xs text-gray-400">
+                  <div className="flex-1 flex flex-col items-center justify-center gap-2 bg-panel text-xs text-secondary">
                     <Spinner size="md" />
                     <span>Loading tutor...</span>
                   </div>

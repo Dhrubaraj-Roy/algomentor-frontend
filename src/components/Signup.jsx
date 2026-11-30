@@ -59,7 +59,7 @@ export default function Signup() {
         {/* Header & Logo */}
         <div className="text-center space-y-2.5">
           <Logo className="w-10 h-10 mx-auto" />
-          <h1 className="text-xl font-semibold tracking-tight text-white">Create an Account</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-heading">Create an Account</h1>
           <p className="text-xs text-secondary">
             Join AlgoMentor to solve coding challenges and benchmark performance.
           </p>
@@ -103,7 +103,7 @@ export default function Signup() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-heading cursor-pointer"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (

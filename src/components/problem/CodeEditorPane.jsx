@@ -41,7 +41,7 @@ export default function CodeEditorPane({
             aria-label="Select programming language"
             value={selectedLanguage}
             onChange={(e) => onLanguageChange(e.target.value)}
-            className="h-7 px-2 bg-panel border border-border-subtle rounded text-xs text-gray-200 focus:outline-none focus:border-brand cursor-pointer"
+            className="h-7 px-2 bg-panel border border-border-subtle rounded text-xs text-primary focus:outline-none focus:border-brand cursor-pointer"
           >
             <option value="python">Python3</option>
             <option value="cpp">C++</option>
@@ -51,7 +51,7 @@ export default function CodeEditorPane({
         <button
           type="button"
           onClick={onResetClick}
-          className="flex items-center gap-1 px-2 py-1 rounded text-xs text-gray-400 hover:text-white hover:bg-panel-hover transition-colors cursor-pointer"
+          className="flex items-center gap-1 px-2 py-1 rounded text-xs text-secondary hover:text-heading hover:bg-panel-hover transition-colors cursor-pointer"
           title="Reset code template"
         >
           <RotateCcw className="w-3 h-3" />

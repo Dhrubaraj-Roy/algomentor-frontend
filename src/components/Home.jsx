@@ -119,10 +119,10 @@ export default function Home() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-panel rounded-xl border border-border p-5 sm:p-6">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-heading">
               Problemset
             </h1>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-panel-subtle border border-border text-secondary">
+            <span className="px-2 py-0.5 rounded-full text-caption font-mono bg-panel-subtle border border-border text-secondary">
               {totalProblemsCount} challenges
             </span>
           </div>
@@ -137,7 +137,7 @@ export default function Home() {
           <div className="bg-panel-subtle border border-border rounded-xl p-3.5 sm:min-w-[270px] shrink-0 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-secondary font-medium">Solved</span>
-              <span className="font-mono font-semibold text-white">
+              <span className="font-mono font-semibold text-heading">
                 <span className="text-brand">{solvedCount}</span> / {totalProblemsCount}
               </span>
             </div>
@@ -147,7 +147,7 @@ export default function Home() {
                 style={{ width: `${solvedPercentage}%` }}
               ></div>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-secondary pt-0.5 font-mono">
+            <div className="flex items-center justify-between text-caption text-secondary pt-0.5 font-mono">
               <span>
                 Easy <strong className="text-easy">{easyTotal}</strong>
               </span>
@@ -176,8 +176,8 @@ export default function Home() {
               onClick={() => dispatch(setStatusFilter("all"))}
               className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                 filters.status === "all"
-                  ? "bg-panel-elevated text-white border border-border"
-                  : "text-secondary hover:text-white border border-transparent"
+                  ? "bg-panel-elevated text-heading border border-border"
+                  : "text-secondary hover:text-heading border border-transparent"
               }`}
             >
               All Problems
@@ -189,7 +189,7 @@ export default function Home() {
               className={`px-3 py-1 rounded-md font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                 filters.status === "solved"
                   ? "bg-panel-elevated text-easy border border-border"
-                  : "text-secondary hover:text-white border border-transparent"
+                  : "text-secondary hover:text-heading border border-transparent"
               }`}
               title={!isAuthenticated ? "Log in to view solved problems" : ""}
             >
@@ -207,7 +207,7 @@ export default function Home() {
                 placeholder="Filter by title or tag..."
                 value={filters.search}
                 onChange={(e) => dispatch(setSearchQuery(e.target.value))}
-                className="w-full h-8 pl-8 pr-3 text-xs bg-panel-subtle border border-border rounded-lg text-white placeholder:text-muted focus:outline-none focus:border-brand transition-colors"
+                className="w-full h-8 pl-8 pr-3 text-xs bg-panel-subtle border border-border rounded-lg text-heading placeholder:text-muted focus:outline-none focus:border-brand transition-colors"
               />
             </div>
 
@@ -247,7 +247,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => dispatch(resetFilters())}
-                className="h-8 px-2.5 rounded-lg border border-border text-xs text-secondary hover:text-white hover:bg-panel-hover flex items-center gap-1 transition-colors cursor-pointer"
+                className="h-8 px-2.5 rounded-lg border border-border text-xs text-secondary hover:text-heading hover:bg-panel-hover flex items-center gap-1 transition-colors cursor-pointer"
                 title="Reset filters"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -263,21 +263,21 @@ export default function Home() {
         {isLoading ? (
           <div className="p-16 text-center flex flex-col items-center justify-center space-y-3">
             <Spinner size="lg" />
-            <p className="text-xs text-gray-400">Loading problems...</p>
+            <p className="text-xs text-secondary">Loading problems...</p>
           </div>
         ) : filteredProblems.length === 0 ? (
           <div className="p-16 text-center space-y-3">
-            <div className="w-10 h-10 rounded-full bg-panel-subtle border border-border flex items-center justify-center mx-auto text-gray-500">
+            <div className="w-10 h-10 rounded-full bg-panel-subtle border border-border flex items-center justify-center mx-auto text-muted">
               <Filter className="w-5 h-5" />
             </div>
-            <div className="text-sm font-semibold text-white">No problems found</div>
-            <p className="text-xs text-gray-400 max-w-sm mx-auto">
+            <div className="text-sm font-semibold text-heading">No problems found</div>
+            <p className="text-xs text-secondary max-w-sm mx-auto">
               No problems match your current search or filters. Try resetting the criteria.
             </p>
             <button
               type="button"
               onClick={() => dispatch(resetFilters())}
-              className="mt-2 px-3 py-1.5 rounded-md text-xs bg-panel-subtle border border-border hover:bg-panel-hover text-white transition-colors"
+              className="mt-2 px-3 py-1.5 rounded-md text-xs bg-panel-subtle border border-border hover:bg-panel-hover text-heading transition-colors"
             >
               Reset Filters
             </button>
@@ -286,7 +286,7 @@ export default function Home() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-border bg-panel-header text-[11px] font-medium text-secondary uppercase tracking-wider">
+                <tr className="border-b border-border bg-panel-header text-caption font-medium text-secondary uppercase tracking-wider">
                   <th className="py-2.5 px-4 w-14 text-center">Status</th>
                   <th className="py-2.5 px-4">Problem</th>
                   <th className="py-2.5 px-4 w-28">Difficulty</th>
@@ -332,8 +332,8 @@ export default function Home() {
                           }}
                           className="flex items-center gap-2.5 cursor-pointer"
                         >
-                          <span className="text-muted font-mono text-[11px]">{problemNumber}</span>
-                          <span className="font-medium text-[13px] text-primary group-hover:text-white group-hover:underline decoration-border-subtle underline-offset-4 transition-colors">
+                          <span className="text-muted font-mono text-caption">{problemNumber}</span>
+                          <span className="font-medium text-sm text-primary group-hover:text-heading group-hover:underline decoration-border-subtle underline-offset-4 transition-colors">
                             {prob.title}
                           </span>
                         </div>
@@ -353,10 +353,10 @@ export default function Home() {
                                 key={tIndex}
                                 type="button"
                                 onClick={() => dispatch(setTagFilter(tag.toLowerCase().trim()))}
-                                className={`px-2 py-0.5 rounded-full text-[11px] transition-colors cursor-pointer ${
+                                className={`px-2 py-0.5 rounded-full text-caption transition-colors cursor-pointer ${
                                   filters.tag.toLowerCase() === tag.toLowerCase().trim()
                                     ? "bg-brand/15 text-brand border border-brand/30 font-medium"
-                                    : "bg-panel-subtle text-secondary hover:text-white border border-border"
+                                    : "bg-panel-subtle text-secondary hover:text-heading border border-border"
                                 }`}
                               >
                                 {tag}
@@ -375,7 +375,7 @@ export default function Home() {
                           onClick={() =>
                             handleSelectProblem && handleSelectProblem(prob._id || prob.id)
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-primary hover:text-white bg-panel-subtle hover:bg-panel-elevated border border-border-subtle transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-primary hover:text-heading bg-panel-subtle hover:bg-panel-elevated border border-border-subtle transition-colors cursor-pointer"
                         >
                           <span>Solve</span>
                           <ChevronRight className="w-3 h-3 text-muted group-hover:text-brand transition-colors" />
