@@ -110,14 +110,23 @@ export async function onRequest(context) {
       headers: responseHeaders,
     });
   } catch (err) {
+    console.error("[api-proxy] Upstream request failed:", {
+      method: request.method,
+      path: subPath,
+      message: err?.message,
+    });
+
     return new Response(
       JSON.stringify({
-        message: "Failed to reach AlgoMentor backend service.",
-        error: err?.message || "Upstream proxy error",
+        message: "Failed to reach AlgoMentor backend service. Please try again shortly.",
+        code: "UPSTREAM_PROXY_ERROR",
       }),
       {
         status: 502,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
       }
     );
   }

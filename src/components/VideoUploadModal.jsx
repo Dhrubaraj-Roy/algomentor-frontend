@@ -333,7 +333,7 @@ export default function VideoUploadModal({ problem, isOpen, onClose, onVideoUpda
                   <a
                     href={existingVideo.videoUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="text-brand hover:underline font-semibold flex items-center gap-1 mt-0.5 truncate"
                   >
                     Open <ExternalLink className="w-3 h-3" />

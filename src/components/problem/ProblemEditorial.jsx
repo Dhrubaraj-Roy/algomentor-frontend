@@ -76,7 +76,7 @@ export default function ProblemEditorial({ problem, solutionVideo, isLoadingVide
               <a
                 href={solutionVideo.videoUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="text-brand hover:underline flex items-center gap-1"
               >
                 Open in Tab <ExternalLink className="w-3 h-3" />
