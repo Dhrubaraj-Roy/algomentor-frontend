@@ -358,7 +358,7 @@ export default function ChatInterface({
         ))}
       </div>
 
-      {/* Input Bar — ChatGPT Pill Composer */}
+      {/* Message Composer */}
       <div className="p-2.5 bg-panel border-t border-border shrink-0">
         <div className="flex items-center gap-2 bg-panel-elevated border border-border-subtle rounded-full pl-3.5 pr-1.5 py-1 focus-within:border-brand/60 transition-colors">
           <input

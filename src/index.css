@@ -13,7 +13,7 @@
   --text-caption: 0.6875rem;
   --text-caption--line-height: 1rem;
 
-  /* Pure Carbon / Obsidian Canvas (Antigravity + ChatGPT dark hierarchy, zero blue tint) */
+  /* Obsidian Canvas Surfaces */
   --color-canvas: #0d0d0f;
   --color-canvas-subtle: #111114;
   --color-canvas-muted: #09090b;
@@ -59,7 +59,7 @@
   --color-hard-hover: #da3633;
   --color-hard-muted: rgba(248, 81, 73, 0.14);
 
-  /* Topic Tag Accents (Deterministic GitHub-style soft tinted pills) */
+  /* Topic Tag Accents */
   --color-tag-sky: #58a6ff;
   --color-tag-violet: #bc8cff;
   --color-tag-teal: #39c5cf;

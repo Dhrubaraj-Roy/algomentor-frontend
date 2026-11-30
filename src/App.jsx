@@ -142,7 +142,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-canvas text-primary flex flex-col">
-      {/* Top Header — Obsidian GitHub/Antigravity Command Bar */}
+      {/* Top Navigation Header */}
       {!isProblemDetail && (
         <header className="h-[52px] bg-canvas/95 backdrop-blur-md border-b border-border px-4 sm:px-6 sticky top-0 z-50 flex items-center justify-between">
           {/* Brand & Left Navigation Links */}
