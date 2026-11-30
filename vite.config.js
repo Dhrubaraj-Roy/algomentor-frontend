@@ -17,6 +17,23 @@ export default defineConfig({
             ) {
               return "vendor-react";
             }
+            if (id.includes("@monaco-editor/") || id.includes("monaco-editor/")) {
+              return "vendor-monaco";
+            }
+            if (id.includes("katex/")) {
+              return "vendor-katex";
+            }
+            if (
+              id.includes("react-markdown/") ||
+              id.includes("remark-") ||
+              id.includes("rehype-") ||
+              id.includes("unified/") ||
+              id.includes("micromark") ||
+              id.includes("mdast-") ||
+              id.includes("hast-")
+            ) {
+              return "vendor-markdown";
+            }
           }
         },
       },

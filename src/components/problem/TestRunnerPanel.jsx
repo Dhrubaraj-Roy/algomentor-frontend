@@ -59,9 +59,9 @@ export default function TestRunnerPanel({
         {consoleTab === "testcase" && (
           <div className="space-y-3">
             <div className="flex items-center gap-1.5">
-              {visibleTestCases?.map((_, idx) => (
+              {visibleTestCases?.map((tc, idx) => (
                 <button
-                  key={idx}
+                  key={tc._id || `${tc.input}-${tc.output}`}
                   type="button"
                   onClick={() => onSelectTestCase(idx)}
                   className={`px-2.5 py-1 rounded text-caption transition-colors cursor-pointer ${
@@ -192,7 +192,7 @@ export default function TestRunnerPanel({
                   <div className="space-y-2">
                     {runResult.results.map((res, rIdx) => (
                       <div
-                        key={rIdx}
+                        key={res._id || `${res.testCase || rIdx}-${res.input}`}
                         className="p-2.5 rounded bg-canvas border border-border space-y-1 font-mono text-xs"
                       >
                         <div className="flex items-center justify-between font-sans">

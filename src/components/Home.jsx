@@ -301,7 +301,7 @@ export default function Home() {
 
                   return (
                     <tr
-                      key={prob._id || index}
+                      key={prob._id || prob.id || prob.title}
                       className="hover:bg-panel-hover/65 transition-colors group"
                     >
                       {/* Status */}
@@ -348,9 +348,9 @@ export default function Home() {
                       <td className="py-3 px-4 hidden md:table-cell">
                         <div className="flex flex-wrap gap-1.5">
                           {Array.isArray(prob.tags) && prob.tags.length > 0 ? (
-                            prob.tags.map((tag, tIndex) => (
+                            prob.tags.map((tag) => (
                               <button
-                                key={tIndex}
+                                key={tag}
                                 type="button"
                                 onClick={() => dispatch(setTagFilter(tag.toLowerCase().trim()))}
                                 className={`px-2 py-0.5 rounded-full text-caption transition-colors cursor-pointer ${

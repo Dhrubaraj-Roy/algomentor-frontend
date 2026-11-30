@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 import DifficultyBadge from "../DifficultyBadge";
 
 const MARKDOWN_COMPONENTS = {
@@ -67,9 +68,9 @@ export default function ProblemDescription({ problem }) {
           <DifficultyBadge difficulty={problem.difficulty} />
 
           {Array.isArray(problem.tags) &&
-            problem.tags.map((tag, tIdx) => (
+            problem.tags.map((tag) => (
               <span
-                key={tIdx}
+                key={tag}
                 className="px-2 py-0.5 rounded-full text-caption text-secondary bg-panel-subtle border border-border"
               >
                 {tag}
@@ -96,7 +97,7 @@ export default function ProblemDescription({ problem }) {
 
           {problem.visibleTestCases.map((tc, idx) => (
             <div
-              key={idx}
+              key={tc._id || `${tc.input}-${tc.output}`}
               className="bg-panel-subtle border border-border rounded-lg p-3 space-y-1.5 text-xs font-mono"
             >
               <div className="text-secondary font-sans font-semibold text-caption">

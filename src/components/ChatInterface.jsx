@@ -345,9 +345,9 @@ export default function ChatInterface({
           <Lightbulb className="w-3 h-3 text-brand" />
           Prompts:
         </span>
-        {quickPrompts.map((promptText, idx) => (
+        {quickPrompts.map((promptText) => (
           <button
-            key={idx}
+            key={promptText}
             type="button"
             onClick={() => handleSendMessage(promptText)}
             disabled={isTyping || !isAuthenticated}

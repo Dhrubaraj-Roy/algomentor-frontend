@@ -84,7 +84,10 @@ export default function AdminProblemTable({
               </thead>
               <tbody className="divide-y divide-border">
                 {filteredProblems.map((prob, index) => (
-                  <tr key={prob._id || index} className="hover:bg-panel-hover/50 transition-colors">
+                  <tr
+                    key={prob._id || prob.id || prob.title}
+                    className="hover:bg-panel-hover/50 transition-colors"
+                  >
                     <td className="py-3 px-4 text-muted font-mono text-caption">{index + 1}</td>
                     <td className="py-3 px-4">
                       <div
@@ -109,9 +112,9 @@ export default function AdminProblemTable({
                     </td>
                     <td className="py-3 px-4 hidden md:table-cell">
                       <div className="flex flex-wrap gap-1">
-                        {prob.tags?.map((tag, tIdx) => (
+                        {prob.tags?.map((tag) => (
                           <span
-                            key={tIdx}
+                            key={tag}
                             className="px-2 py-0.5 rounded-full text-2xs bg-panel-subtle border border-border text-secondary"
                           >
                             {tag}

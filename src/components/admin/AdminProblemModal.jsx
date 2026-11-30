@@ -2,6 +2,8 @@ import React from "react";
 import { Plus, X } from "lucide-react";
 import { Alert, Button } from "../ui";
 
+let nextCaseKey = 1;
+
 function TestCaseSection({
   title,
   casePrefix,
@@ -31,7 +33,7 @@ function TestCaseSection({
 
       {cases.map((tc, idx) => (
         <div
-          key={idx}
+          key={tc._id || tc._key || `${casePrefix}-${idx}`}
           className="p-3 rounded bg-panel-subtle border border-border space-y-2 text-xs"
         >
           <div className="flex items-center justify-between text-secondary">
@@ -92,7 +94,10 @@ export default function AdminProblemModal({
   };
 
   const addCase = (key, template) => {
-    setFormData({ ...formData, [key]: [...formData[key], template] });
+    setFormData({
+      ...formData,
+      [key]: [...formData[key], { ...template, _key: `case-${nextCaseKey++}` }],
+    });
   };
 
   const removeCase = (key, index) => {

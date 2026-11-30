@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, Suspense, lazy } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -15,13 +15,14 @@ import {
 import ConfirmModal from "./ConfirmModal";
 import Logo from "./Logo";
 import DifficultyBadge from "./DifficultyBadge";
-import ChatInterface from "./ChatInterface";
 import { Button, Spinner } from "./ui";
 import ProblemDescription from "./problem/ProblemDescription";
 import ProblemEditorial from "./problem/ProblemEditorial";
 import SubmissionHistory from "./problem/SubmissionHistory";
 import CodeEditorPane from "./problem/CodeEditorPane";
 import TestRunnerPanel from "./problem/TestRunnerPanel";
+
+const ChatInterface = lazy(() => import("./ChatInterface"));
 import {
   fetchProblemById,
   runCodeApi,
@@ -69,6 +70,7 @@ export default function ProblemDetail({ problemId: propProblemId }) {
   const [isLoadingVideo, setIsLoadingVideo] = useState(false);
 
   const [leftTab, setLeftTab] = useState("description");
+  const [hasOpenedChat, setHasOpenedChat] = useState(false);
 
   const [selectedLanguage, setSelectedLanguage] = useState("python");
   const [code, setCode] = useState("");
@@ -514,7 +516,12 @@ export default function ProblemDetail({ problemId: propProblemId }) {
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setLeftTab(id)}
+                  onClick={() => {
+                    setLeftTab(id);
+                    if (id === "teacher") {
+                      setHasOpenedChat(true);
+                    }
+                  }}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-t text-xs font-medium transition-colors border-b-2 cursor-pointer ${
                     isActive
                       ? `bg-panel ${accent ? "text-brand" : "text-heading"} border-brand font-semibold`
@@ -533,19 +540,30 @@ export default function ProblemDetail({ problemId: propProblemId }) {
             })}
           </div>
 
-          {/* DSA Tutor Chat (kept mounted to preserve stream/scroll state) */}
-          <div
-            className={`flex-1 h-full overflow-hidden ${
-              leftTab === "teacher" ? "flex flex-col" : "hidden"
-            }`}
-          >
-            <ChatInterface
-              problem={problem}
-              currentCode={code}
-              language={selectedLanguage}
-              onNavigateToLogin={() => navigate("/login")}
-            />
-          </div>
+          {/* DSA Tutor Chat (lazy-loaded on first tab open, then kept mounted) */}
+          {hasOpenedChat && (
+            <div
+              className={`flex-1 h-full overflow-hidden ${
+                leftTab === "teacher" ? "flex flex-col" : "hidden"
+              }`}
+            >
+              <Suspense
+                fallback={
+                  <div className="flex-1 flex flex-col items-center justify-center gap-2 text-xs text-secondary">
+                    <Spinner size="md" />
+                    <span>Loading DSA Tutor...</span>
+                  </div>
+                }
+              >
+                <ChatInterface
+                  problem={problem}
+                  currentCode={code}
+                  language={selectedLanguage}
+                  onNavigateToLogin={() => navigate("/login")}
+                />
+              </Suspense>
+            </div>
+          )}
 
           <div
             className={`flex-1 overflow-y-auto p-5 space-y-5 ${

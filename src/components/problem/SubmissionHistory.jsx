@@ -49,10 +49,13 @@ export default function SubmissionHistory({
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {submissionsList.map((sub, idx) => {
+              {submissionsList.map((sub) => {
                 const isAcc = sub.status === "Accepted";
                 return (
-                  <tr key={sub._id || idx} className="hover:bg-panel-hover/50">
+                  <tr
+                    key={sub._id || `${sub.createdAt}-${sub.language}-${sub.status}`}
+                    className="hover:bg-panel-hover/50"
+                  >
                     <td className="py-2.5 px-3">
                       <span className={`font-semibold ${isAcc ? "text-easy" : "text-hard"}`}>
                         {sub.status}
