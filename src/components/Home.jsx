@@ -116,7 +116,7 @@ export default function Home() {
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-5">
-      {/* 1. Header & Progress Summary Card */}
+      {/* Header & Progress Summary Card */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-panel rounded-xl border border-border p-5 sm:p-6">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
@@ -167,7 +167,7 @@ export default function Home() {
         )}
       </div>
 
-      {/* 2. GitHub-style Filter & Search Bar */}
+      {/* Filter & Search Bar */}
       <div className="bg-panel rounded-xl border border-border p-3 sm:p-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Status Switcher */}
@@ -259,7 +259,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 3. Problems List Table — GitHub Repo-Table Density */}
+      {/* Problems Table */}
       <div className="bg-panel rounded-xl border border-border overflow-hidden">
         {isLoading ? (
           <div className="p-16 text-center flex flex-col items-center justify-center space-y-3">

@@ -332,123 +332,112 @@ Centralized Axios instance pre-configured for backend communication:
 - **Resilience & Security**: `65s` cold-start timeout with single-flight `/health` warm-up and automatic retry for `502`/`503`/`504` responses, global `401` session-expiry callback (`setUnauthorizedHandler`), `AbortSignal` cancellation support, normalized `userMessage` formatting, plus `fetchSubmissionStatusApi` and `waitForSubmissionResultApi` (SSE stream with automatic polling fallback).
 
 ### 4. Signup Component (`src/components/Signup.jsx`)
-A clean, minimal, production-grade signup card built with daisyUI, React Hook Form, and Redux:
+A clean, minimal, production-grade signup card built with shared UI primitives (`Input`, `Button`, `Alert`), React Hook Form, and Redux:
 - Strictly contains three inputs:
-  1. **First Name**: Input with User icon.
-  2. **Email Address**: Input with Mail icon.
-  3. **Password**: Input with Lock icon and Show/Hide toggle.
+  1. **First Name**: `Input` with `User` icon.
+  2. **Email Address**: `Input` with `Mail` icon.
+  3. **Password**: `Input` with `Lock` icon and Show/Hide toggle.
 - Uses `zodResolver(signupSchema)` for instantaneous client-side validation.
 - Dispatches `registerUser` via Redux Toolkit and auto-redirects to home upon completion.
-- Handles backend errors gracefully with responsive error alerts.
-- Displays a daisyUI `loading-spinner` on the submit button while the request is in flight.
-- Provides a switch link to navigate to the Login page.
+- Handles backend errors gracefully with reusable `Alert` banners.
+- Displays a loading `Spinner` inside `Button` while the request is in flight.
+- Provides a switch link to navigate to the Login page via React Router.
 
 ### 5. Login Component (`src/components/Login.jsx`)
 A companion authentication component matching the styling of the Signup page:
-- Form fields: Email Address and Password.
+- Form fields: Email Address and Password (`Input` primitives).
 - Show/Hide password toggle button.
 - Built-in validation via `zodResolver(loginSchema)`.
 - Dispatches `loginUser` via Redux Toolkit.
-- Displays real-time error feedback (e.g. `"Invalid credentials"`) in a red daisyUI alert banner.
+- Displays real-time error feedback (e.g. `"Invalid credentials"`) in an `Alert` banner.
 - Auto-clears error alerts on input change.
-- Provides a switch link to navigate to the Signup page.
+- Provides a switch link to navigate to the Signup page via React Router.
 
 ### 6. Problem Slice & Redux Store (`src/store/problemSlice.js` & `src/store/index.js`)
 Dedicated state management module for coding problems:
 - **State Properties**:
-  - `problems`: Array of all available coding problem objects.
-  - `solvedProblems`: Array of problems solved by the authenticated user.
+  - `problems`: Paginated array of coding problem objects for the active page.
+  - `solvedProblems`: Array of problems solved by the authenticated user (cleared on logout/session expiry).
+  - `availableTags`: Sorted unique tag list accumulated across fetched pages.
+  - `pagination`: `{ page, limit, totalPages, totalProblems }` (`DEFAULT_PROBLEMS_LIMIT = 20`).
   - `filters`: Object tracking active filters (`status`, `difficulty`, `tag`, and `search`).
   - `isLoading`: Boolean loading flag during API data fetches.
   - `error`: Error message string if requests fail.
 - **Async Thunks**:
-  - `getAllProblems`: Calls `GET /problem/all` to fetch the problem collection.
+  - `getAllProblems`: Calls `GET /problem/all` with `{ page, limit, difficulty, tag }` and `AbortSignal` support.
   - `getSolvedProblems`: Calls `GET /problem/solved` to fetch solved problem records.
   - `deleteProblem`: Calls `DELETE /problem/delete/:id` (Admin only) to remove a problem.
   - `createProblem`: Calls `POST /problem/create` (Admin only) to create a verified problem.
-- **Filter Actions**:
-  - `setStatusFilter`: Switches between `"all"` and `"solved"`.
-  - `setDifficultyFilter`: Filters by `"all"`, `"easy"`, `"medium"`, or `"hard"`.
-  - `setTagFilter`: Filters by dynamically extracted problem tags.
-  - `setSearchQuery`: Filters by problem title or keyword.
-  - `resetFilters`: Resets all filters back to default.
+  - `updateProblem`: Calls `PUT /problem/update/:id` (Admin only) to update an existing problem.
+- **Filter & Pagination Actions**:
+  - `setStatusFilter`, `setDifficultyFilter`, `setTagFilter`, `setSearchQuery`, `setPage`, and `resetFilters`.
 
 ### 7. Admin Panel Component (`src/components/AdminPanel.jsx`)
-Administrative management console restricted to users with `role: "admin"` providing core problem operations:
-- **1. Create Problem**: Navigates to the dedicated `/problem/create` route to publish a new challenge.
-- **2. Update Problem**: Each problem row contains an "Update Problem" button. When clicked, the modal opens with all current values already pre-filled (title, difficulty, description, tags, test cases, solution code) so the admin can simply edit the desired value and save.
-- **3. Delete Problem**: Each problem row contains a "Delete Problem" button that prompts for confirmation and removes the challenge from the database.
-- **4. Direct Solve / View Access**: Administrators can click on any problem title or the dedicated "Solve" button in the problem table to open the `/problem/:id` Monaco code editor workspace immediately.
-- **Access Guard**: Instant verification preventing unauthorized regular users or unauthenticated visitors from accessing administrative tools.
-- **Platform Analytics**: Real-time summary cards displaying Total Challenges, Easy, Medium, and Hard problem counts.
-- **Problem Directory**: Searchable, filterable table listing challenges with tag badges, difficulty ratings, and action controls.
+Administrative management console restricted to users with `role: "admin"`, composed of `AdminStatsCards`, `AdminProblemTable`, and `AdminProblemModal`:
+- **1. Create Problem**: Navigates to `/problem/create` via React Router.
+- **2. Update Problem**: Opens `AdminProblemModal` pre-filled with the selected problem's fields, test cases, and reference solution.
+- **3. Delete Problem**: Prompts via accessible `ConfirmModal` and deletes the challenge with Sonner toast feedback.
+- **4. Direct Solve / View Access**: Clicking any problem title or the "Solve" button opens `/problem/:id`.
+- **Access Guard**: Instant verification preventing unauthorized users from accessing administrative tools.
+- **Platform Analytics**: `AdminStatsCards` displaying Total, Easy, Medium, and Hard counts.
+- **Problem Directory**: Searchable, difficulty-filterable, and paginated `AdminProblemTable`.
 
 ### 8. Problem Creation Page (`src/components/CreateProblem.jsx`)
-Dedicated creation interface mounted at route `/problem/create`:
-- **Clean Inputs with Helpful Placeholders**: Form fields start completely blank so users can author new problems without deleting placeholder data, while comprehensive syntax examples are placed strictly in input placeholders.
-- **Two Test Cases Requirement & Dynamic Controls**: Explicitly instructs *"You have to upload two test cases."* in both visual and written test case sections. Displays 1 test case by default with `+ Add Test Case` controls to add the required second case.
-- **Dual-Language Code (Python & C++)**: Tabbed editor supporting complete reference solutions and user starter templates for both Python and C++.
-- **Import / Paste JSON**: Modal enabling admins to paste raw challenge JSON to instantly auto-populate all form fields, test cases, and code solutions in one click.
-- **Alert Notification**: Triggers `alert("Problem was created successfully!")` and an in-app DaisyUI alert banner upon creation, automatically redirecting back to the Admin Panel.
+Dedicated creation interface mounted at route `/problem/create`, composed of `TestCaseFieldArray`, `CodeTemplatesSection`, and `JsonImportModal`:
+- **Clean Inputs with Helpful Placeholders**: Form fields start blank with formatting examples in placeholders, validated via `react-hook-form` + `createProblemSchema` (Zod).
+- **Dynamic Test Case Controls**: Uses `TestCaseFieldArray` for both visible and hidden test cases (2 required per section).
+- **Dual-Language Code (Python & C++)**: `CodeTemplatesSection` provides tabbed reference solutions and starter templates for Python and C++.
+- **Import / Paste JSON**: `JsonImportModal` lets admins paste raw challenge JSON to populate all form fields in one click.
+- **Toast & Alert Feedback**: Dispatches `createProblem`, displays a Sonner toast and inline `Alert` banner, and navigates back to `/admin`.
 
 ### 9. Homepage Component (`src/components/Home.jsx`)
 The main problem exploration dashboard featuring:
 - **3 Dynamic Filters**:
-  1. **Status Filter**: Tab toggle for "All Problems" vs "Solved Problems". Utilizes an $O(1)$ `useMemo` hash Set of solved problem IDs for instant checkmark evaluation.
-  2. **Difficulty Filter**: Dropdown filter for Easy, Medium, and Hard with color-coded daisyUI badges.
-  3. **Tag Filter**: Dynamically extracts all unique tags from MongoDB (e.g. `#array`, `#string`) for both dropdown selection and interactive row tag pills.
-- **Live Search Bar**: Real-time filtering across problem titles and tags.
-- **Solved Stats Progress Bar**: Radial progress indicator displaying `solvedCount / totalCount` with percentage.
-- **Problems Table**: Responsive table showing status icons (green `CheckCircle2` for solved vs gray `Circle` for unsolved), difficulty badges, tag badges, and "Solve" action buttons. Clicking on any problem title or the Solve button opens the `/problem/:id` code editor.
+  1. **Status Filter**: Tab toggle for "All Problems" vs "Solved Problems" using an $O(1)$ `useMemo` `Set` of solved IDs.
+  2. **Difficulty Filter**: Dropdown filter for Easy, Medium, and Hard paired with semantic `DifficultyBadge` pills.
+  3. **Tag Filter**: Dropdown and interactive colored `TopicTag` pills in table rows.
+- **Live Search Bar & Pagination**: Real-time search across titles/tags plus server-driven `Pagination` controls (`Previous` / `Next` / page counts).
+- **Solved Stats Card**: Progress bar and `Easy` / `Med` / `Hard` breakdown counts.
+- **Problems Table**: Responsive table showing status icons, problem numbers, `DifficultyBadge`, `TopicTag` pills, and "Solve" action buttons.
 
-### 10. Application Shell, Routing & Error Boundary (`src/App.jsx` & `src/components/ErrorBoundary.jsx`)
+### 10. Application Shell, Routing, Session Handling & Error Boundary (`src/App.jsx` & `src/components/ErrorBoundary.jsx`)
 The main application container featuring:
 - **React Router 7 & Role-Based Guards**:
   - `AdminRoute` protects `/admin` and `/problem/create` (redirecting unauthenticated users to `/login` and non-admin users to `/`).
   - `GuestRoute` redirects logged-in users away from `/login` and `/signup` to `/admin` (for admins) or `/` (for regular users).
   - Catch-all `*` route renders `NotFound.jsx`.
 - **Lazy Code Splitting**: Heavy views (`ProblemDetail`, `AdminPanel`, `CreateProblem`, `Login`, `Signup`, `ChatInterface`) load on demand via `React.lazy` and `Suspense`.
-- **Error Boundaries (`ErrorBoundary.jsx`)**: Root and route-level crash recovery with `Try Again` and `Reload` actions, plus `sonner` `<Toaster />` and `ConfirmModal.jsx` for non-blocking notifications and confirmations.
-- **Initial Auth Check**: Dispatches `checkAuth()` on mount to restore user session from HTTP-only cookies without throwing console errors.
-- **Navigation Bar**: Sticky header with logo, title, user info, admin badge, and responsive navigation links. Automatically hides on `/problem/:id` to give full viewport space to the code editor.
+- **Route-Resetting ErrorBoundary (`ErrorBoundary.jsx`)**: Keyed by `location.pathname` so navigating away from a crashed page recovers automatically, plus `Try Again` and `Reload Page` actions, `sonner` `<Toaster />`, and `ConfirmModal.jsx`.
+- **Global 401 Session Handling & Boot Check**: Dispatches `checkAuth()` on mount (with a cold-start hint after `4s`) and registers `setUnauthorizedHandler` so mid-session `401` errors dispatch `sessionExpired()`, wipe cached user storage, toast, and redirect to `/login`.
+- **Navigation Bar**: Sticky header with custom `Logo`, user profile pill, `Admin` badge, and responsive navigation links (hidden on `/problem/:id`).
 
 ### 11. Problem Detail & Monaco Code Workspace (`src/components/ProblemDetail.jsx`)
-Full-screen split workspace with the AlgoMentor IDE interface:
-- **Top Header Bar**: Clean bar with AlgoMentor logo, `< Problem List` back link, `Run` button, green `Submit` button, and user authentication badge (strictly zero extraneous settings or notification buttons).
-- **Left Panel (Problem Information & Chat)**:
-  - **Description Tab**: Challenge title, difficulty badge, tags, problem statement, and formatted example test cases with input, output, and explanation.
-  - **Editorial Tab & Video Walkthrough**:
-    - **Header Notification**: Dynamically displays a prominent `VIDEO` badge on the Editorial tab button when a solution video is uploaded for the problem.
-    - **Embedded Video Player**: Native HTML5 player with Cloudinary thumbnail poster (`poster={solutionVideo.thumbnailUrl}`), responsive aspect ratio (`aspect-video`), format badge (`MP4`), duration indicator (e.g. `3:05`), byte size in MB, and author credit (`Explained by {firstName}`).
-    - **Loading & Fallback**: Loading spinner while fetching video data, and an empty state card encouraging users to refer to the written editorial when no video has been uploaded yet.
-    - **New Tab Link**: Convenient "Open in New Tab" link with external icon for distraction-free watching.
-    - **Algorithmic Breakdown**: Problem overview, intuition, step-by-step logic, complexity analysis, and complete reference solution in C++ or Python.
-  - **Submissions Tab**: Real-time table fetching the user's historical submissions from `GET /submit/:problemId` (status badge, language, runtime, memory, and date).
-  - **DSA Teacher Tab**: Embedded full-featured AI tutoring assistant with live problem context and Monaco editor code synchronization.
-  - **Tab Switching State Preservation**: Panels toggle via CSS visibility (`hidden` vs active) rather than conditional unmounting, keeping DOM elements, scroll positions, and inputs active.
-- **Right Panel (Monaco Code Editor & Console Drawer)**:
-  - Monaco Editor configured with `vs-dark` theme, line numbers, responsive sizing, and a loading spinner fallback.
-  - **Multi-Language Code Persistence**: Per-language code state (`codeByLanguage`) and `localStorage` caching (`code_${problemId}_${language}`). Switching between Python and C++ preserves all user edits in both languages without reverting to default starter templates.
-  - "Reset Code" button with confirmation prompt, reverting only the active language's starter template.
-  - **Testcase Drawer**: Pill toggles for example test cases showing input and expected output.
-  - **Test Result Drawer**: Live execution results from Judge0 displaying status, runtime, memory, and per-case output comparisons.
+Full-screen split workspace composed of focused subcomponents under `src/components/problem/`:
+- **Top Header Bar**: `Logo`, back link to `/`, `Run` and `Submit` `Button` controls with loading spinners, and user auth badge.
+- **Left Panel (Problem Information & Lazy Chat)**:
+  - **Description Tab (`ProblemDescription.jsx`)**: Title, `DifficultyBadge`, colored `TopicTag` pills, Markdown + KaTeX description, and formatted example test cases.
+  - **Editorial Tab (`ProblemEditorial.jsx`)**: `VIDEO` header badge when present, embedded HTML5 video player with Cloudinary poster, duration/size metadata, intuition, complexity analysis, and reference solution.
+  - **Submissions Tab (`SubmissionHistory.jsx`)**: Real-time table fetching historical submissions from `GET /submit/:problemId`.
+  - **DSA Tutor Tab**: Lazy-loaded `ChatInterface` (loaded on first tab open and kept mounted afterward) synced with problem context and active editor code.
+- **Right Panel (`CodeEditorPane.jsx` & `TestRunnerPanel.jsx`)**:
+  - Monaco Editor configured with the custom `algomentor-obsidian` theme, `Fira Code` font, and loading fallback.
+  - **Multi-Language Code Persistence**: Per-language `codeByLanguage` and `localStorage` caching (`code_${problemId}_${language}`), cleared on logout/session expiry.
+  - **Reset Code**: Confirmation via `ConfirmModal` reverting only the active language's starter template.
+  - **Testcase & Test Result Drawer (`TestRunnerPanel.jsx`)**: Case pill toggles plus live `Run` and async SSE/polling `Submit` verdict breakdowns.
 
-### 12. DSA Teacher Chat Interface & Global Redux State (`src/components/ChatInterface.jsx` & `src/store/chatSlice.js`)
+### 12. DSA Tutor Chat Interface & Global Redux State (`src/components/ChatInterface.jsx` & `src/store/chatSlice.js`)
 Dedicated interactive chat interface for algorithmic guidance and code critique:
-- **Global Redux State (`chatSlice`)**: All conversation messages are managed centrally in Redux and synchronized with `localStorage` (`dsa_chat_conversations`). Switching tabs between Description, Editorial, and Submissions never destroys or resets the chat.
-- **daisyUI Chat Architecture**: Utilizes `chat`, `chat-start`, `chat-end`, `chat-image avatar`, `chat-header`, `chat-footer`, and responsive `chat-bubble` (`chat-bubble-neutral` for user and card-styled `bg-base-200 border` for the teacher).
+- **Global Redux State (`chatSlice`)**: Conversations are stored per channel ID in Redux and synchronized with `localStorage` (`dsa_chat_conversations`), then cleared automatically on `logoutUser` and `sessionExpired`.
+- **Tailwind Card & Bubble Chat Layout**: Responsive message bubbles with role metadata, quick-prompt chips, typing indicator, and rounded pill composer.
 - **One-Click Code & Quote Copy (`FormattedMessage.jsx`)**:
-  - Automatically parses markdown triple-backtick code blocks and renders them in IDE-styled dark containers with language badges and a dedicated **"Copy code"** button (toggles to a green checkmark and "Copied!" for 2 seconds).
-  - Parses blockquotes (`> ...`) into callouts with an amber accent bar and a **"Copy quote"** button.
-  - Header-level one-click copy button to copy the entire message text to clipboard.
+  - Parses markdown triple-backtick code blocks and blockquotes (`> ...`) with one-click copy buttons and unmount-safe `useCopyFeedback` timers.
   - Cross-browser clipboard utility with `navigator.clipboard` and `execCommand` fallback (`src/lib/clipboard.js`).
-- **useRef Hook Auto-Scroll**: Implemented the `useRef` hook (`latestChatRef`) attached to a scroll anchor that automatically scrolls the chat down to the newest message smoothly.
-- **Context Injection**: Transmits problem title, description, and the user's Monaco editor code to the backend so the AI can analyze and critique student code directly.
-- **Strict Authentication Guard**: Visual badge displays "Online" vs "Sign In Required", locking input with warnings if unauthenticated.
+- **useRef Hook Auto-Scroll**: Automatically scrolls smoothly to the newest message via `latestChatRef`.
+- **Context Injection & Auth Guard**: Sends problem title, description, and active Monaco code to `POST /chat`, and shows a sign-in prompt when unauthenticated.
 
 ### 13. Styling & Theme Configuration (`src/index.css` & `index.html`)
-- Configured Tailwind CSS 4 (`@import "tailwindcss";`) with custom `@theme` semantic color tokens (`canvas`, `panel`, `brand`, `easy`, `medium`, `hard`, `border`, and light-mode `[data-theme="light"]` overrides) and custom dark scrollbars.
-- Embedded SVG favicon in `index.html` to eliminate 404 console errors.
+- Configured Tailwind CSS 4 (`@import "tailwindcss";`) with `@theme` font tokens (`--font-sans` Inter, `--font-mono` Fira Code), sub-`xs` typography scale (`--text-2xs`, `--text-caption`), semantic obsidian color tokens (`canvas`, `panel`, `brand`, `easy`, `medium`, `hard`, `tag-*`, `heading`, `primary`, `secondary`, `muted`, `border`), and custom dark scrollbars.
+- Embedded custom geometric `AlgoMentor` SVG favicon in `index.html`.
 
 ### 14. Solution Video Upload Modal (`src/components/VideoUploadModal.jsx`)
 Full-featured solution video management system for administrators:

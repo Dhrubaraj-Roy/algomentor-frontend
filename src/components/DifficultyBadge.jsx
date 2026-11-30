@@ -16,8 +16,7 @@ const DIFFICULTY_STYLES = {
 };
 
 /**
- * Shared difficulty pill badge styled with GitHub-like crisp outline borders
- * and AlgoMentor's non-yellow, non-blue semantic palette.
+ * Shared difficulty pill badge using semantic status tokens.
  */
 export default function DifficultyBadge({ difficulty }) {
   const key = difficulty?.toLowerCase();
