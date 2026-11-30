@@ -100,6 +100,15 @@ export default function ChatInterface({
 
   const latestChatRef = useRef(null);
   const inputRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     latestChatRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -115,7 +124,10 @@ export default function ChatInterface({
     const success = await copyToClipboard(text);
     if (success) {
       setCopiedMessageId(msgId);
-      setTimeout(() => setCopiedMessageId(null), 2000);
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => setCopiedMessageId(null), 2000);
     }
   };
 

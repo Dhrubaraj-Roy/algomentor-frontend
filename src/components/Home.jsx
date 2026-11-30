@@ -8,11 +8,12 @@ import {
   setDifficultyFilter,
   setTagFilter,
   setSearchQuery,
+  setPage,
   resetFilters,
 } from "../store/problemSlice";
 import { CheckCircle2, Circle, Search, Filter, RotateCcw, ChevronRight } from "lucide-react";
 import DifficultyBadge from "./DifficultyBadge";
-import { Spinner } from "./ui";
+import { Pagination, Spinner } from "./ui";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -20,21 +21,35 @@ export default function Home() {
 
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state) => state.auth);
-  const { problems, solvedProblems, isLoading, filters } = useSelector((state) => state.problems);
+  const {
+    problems,
+    solvedProblems,
+    availableTags: storedTags,
+    pagination,
+    isLoading,
+    filters,
+  } = useSelector((state) => state.problems);
 
   useEffect(() => {
-    const allProblemsPromise = dispatch(getAllProblems());
-    let solvedPromise = null;
-    if (isAuthenticated) {
-      solvedPromise = dispatch(getSolvedProblems());
-    }
+    const allProblemsPromise = dispatch(
+      getAllProblems({
+        page: pagination.page,
+        limit: pagination.limit,
+        difficulty: filters.difficulty,
+        tag: filters.tag,
+      })
+    );
 
     return () => {
-      // Abort in-flight catalog requests if navigating away
       allProblemsPromise.abort();
-      if (solvedPromise) {
-        solvedPromise.abort();
-      }
+    };
+  }, [dispatch, pagination.page, pagination.limit, filters.difficulty, filters.tag]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const solvedPromise = dispatch(getSolvedProblems());
+    return () => {
+      solvedPromise.abort();
     };
   }, [dispatch, isAuthenticated]);
 
@@ -43,6 +58,9 @@ export default function Home() {
   }, [solvedProblems]);
 
   const availableTags = useMemo(() => {
+    if (Array.isArray(storedTags) && storedTags.length > 0) {
+      return storedTags;
+    }
     const tagSet = new Set();
     problems.forEach((prob) => {
       if (Array.isArray(prob.tags)) {
@@ -50,7 +68,7 @@ export default function Home() {
       }
     });
     return Array.from(tagSet).sort();
-  }, [problems]);
+  }, [problems, storedTags]);
 
   const filteredProblems = useMemo(() => {
     return problems.filter((prob) => {
@@ -85,7 +103,7 @@ export default function Home() {
     });
   }, [problems, solvedIdSet, filters]);
 
-  const totalProblemsCount = problems.length;
+  const totalProblemsCount = pagination.totalProblems || problems.length;
   const solvedCount = solvedIdSet.size;
   const solvedPercentage =
     totalProblemsCount > 0 ? Math.round((solvedCount / totalProblemsCount) * 100) : 0;
@@ -368,6 +386,12 @@ export default function Home() {
                 })}
               </tbody>
             </table>
+            <Pagination
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              totalItems={totalProblemsCount}
+              onPageChange={(nextPage) => dispatch(setPage(nextPage))}
+            />
           </div>
         )}
       </div>

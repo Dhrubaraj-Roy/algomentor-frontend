@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -9,7 +9,13 @@ import AdminStatsCards from "./admin/AdminStatsCards";
 import AdminProblemTable from "./admin/AdminProblemTable";
 import AdminProblemModal from "./admin/AdminProblemModal";
 import { Alert, Button } from "./ui";
-import { getAllProblems, deleteProblem, createProblem, updateProblem } from "../store/problemSlice";
+import {
+  getAllProblems,
+  deleteProblem,
+  createProblem,
+  updateProblem,
+  setPage,
+} from "../store/problemSlice";
 import { fetchProblemById } from "../lib/api";
 
 const INITIAL_FORM_DATA = {
@@ -27,7 +33,7 @@ export default function AdminPanel() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user, isAuthenticated } = useSelector((state) => state.auth);
-  const { problems, isLoading } = useSelector((state) => state.problems);
+  const { problems, pagination, isLoading } = useSelector((state) => state.problems);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
@@ -50,18 +56,38 @@ export default function AdminPanel() {
   const [adminError, setAdminError] = useState(null);
   const [adminSuccess, setAdminSuccess] = useState(null);
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
+  const successTimerRef = useRef(null);
 
   useEffect(() => {
-    dispatch(getAllProblems());
-  }, [dispatch]);
+    return () => {
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showTransientSuccess = (message) => {
+    setAdminSuccess(message);
+    if (successTimerRef.current) {
+      clearTimeout(successTimerRef.current);
+    }
+    successTimerRef.current = setTimeout(() => {
+      setAdminSuccess(null);
+    }, 4000);
+  };
+
+  useEffect(() => {
+    const promise = dispatch(getAllProblems({ page: pagination.page, limit: pagination.limit }));
+    return () => promise.abort();
+  }, [dispatch, pagination.page, pagination.limit]);
 
   const stats = useMemo(() => {
-    const total = problems.length;
+    const total = pagination.totalProblems || problems.length;
     const easy = problems.filter((p) => p.difficulty?.toLowerCase() === "easy").length;
     const medium = problems.filter((p) => p.difficulty?.toLowerCase() === "medium").length;
     const hard = problems.filter((p) => p.difficulty?.toLowerCase() === "hard").length;
     return { total, easy, medium, hard };
-  }, [problems]);
+  }, [problems, pagination.totalProblems]);
 
   const filteredProblems = useMemo(() => {
     return problems.filter((prob) => {
@@ -195,9 +221,8 @@ export default function AdminPanel() {
 
     if (deleteProblem.fulfilled.match(result)) {
       const msg = `Problem "${deleteModal.problemTitle}" deleted successfully.`;
-      setAdminSuccess(msg);
+      showTransientSuccess(msg);
       toast.success(msg);
-      setTimeout(() => setAdminSuccess(null), 4000);
     } else {
       const errMsg = result.payload || "Failed to delete problem.";
       setAdminError(errMsg);
@@ -253,9 +278,8 @@ export default function AdminPanel() {
       setIsSubmitting(false);
 
       if (createProblem.fulfilled.match(result)) {
-        setAdminSuccess("Problem created successfully!");
+        showTransientSuccess("Problem created successfully!");
         setIsModalOpen(false);
-        setTimeout(() => setAdminSuccess(null), 4000);
       } else {
         setAdminError(
           typeof result.payload === "string"
@@ -280,9 +304,8 @@ export default function AdminPanel() {
     setIsSubmitting(false);
 
     if (updateProblem.fulfilled.match(result)) {
-      setAdminSuccess("Problem updated successfully!");
+      showTransientSuccess("Problem updated successfully!");
       setIsModalOpen(false);
-      setTimeout(() => setAdminSuccess(null), 4000);
     } else {
       setAdminError(
         typeof result.payload === "string" ? result.payload : "Failed to update problem."
@@ -340,6 +363,8 @@ export default function AdminPanel() {
       <AdminProblemTable
         problems={problems}
         filteredProblems={filteredProblems}
+        pagination={pagination}
+        onPageChange={(nextPage) => dispatch(setPage(nextPage))}
         isLoading={isLoading}
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}

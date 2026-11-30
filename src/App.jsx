@@ -1,13 +1,14 @@
-import React, { useState, useEffect, Suspense, lazy } from "react";
+import React, { useState, useEffect, useRef, Suspense, lazy } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Toaster } from "sonner";
+import { Toaster, toast } from "sonner";
 import { Routes, Route, Link, useLocation, useNavigate, Navigate } from "react-router-dom";
 import Home from "./components/Home";
 import NotFound from "./components/NotFound";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Logo from "./components/Logo";
 import { Spinner } from "./components/ui";
-import { checkAuth, logoutUser } from "./store/authSlice";
+import { checkAuth, logoutUser, sessionExpired } from "./store/authSlice";
+import { setUnauthorizedHandler } from "./lib/api";
 import { LogOut, Shield, Bot } from "lucide-react";
 
 // Code-split heavy routes and components so Monaco Editor & Admin tools only download on demand
@@ -79,6 +80,25 @@ export default function App() {
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isSlowBoot, setIsSlowBoot] = useState(false);
+  const isAuthenticatedRef = useRef(isAuthenticated);
+
+  useEffect(() => {
+    isAuthenticatedRef.current = isAuthenticated;
+  }, [isAuthenticated]);
+
+  // Register global 401 session-expiry handler
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      if (!isAuthenticatedRef.current) return;
+      dispatch(sessionExpired());
+      toast.error("Your session has expired. Please sign in again.", {
+        id: "session-expired",
+      });
+      navigate("/login", { replace: true });
+    });
+
+    return () => setUnauthorizedHandler(null);
+  }, [dispatch, navigate]);
 
   // Dispatch authentication check on mount
   useEffect(() => {
@@ -220,6 +240,7 @@ export default function App() {
       {/* Main Routed Area */}
       <main className="flex-1 w-full">
         <ErrorBoundary
+          key={location.pathname}
           title="Failed to load page"
           message="An error occurred while loading this view. You can retry below or return to problems."
         >

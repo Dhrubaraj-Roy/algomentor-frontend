@@ -1,20 +1,40 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Copy, Check, Terminal, Quote } from "lucide-react";
 import { copyToClipboard } from "../lib/clipboard";
+
+function useCopyFeedback(durationMs = 2000) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const copyText = async (text) => {
+    const success = await copyToClipboard(text);
+    if (success) {
+      setCopied(true);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+      timerRef.current = setTimeout(() => setCopied(false), durationMs);
+    }
+  };
+
+  return { copied, copyText };
+}
 
 /**
  * Single Code Block with One-Click Copy
  */
 export function CodeBlockItem({ language = "code", code = "" }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copyText } = useCopyFeedback();
 
-  const handleCopy = async () => {
-    const success = await copyToClipboard(code);
-    if (success) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
+  const handleCopy = () => copyText(code);
 
   const displayLang = (language || "CODE").toUpperCase();
 
@@ -60,15 +80,9 @@ export function CodeBlockItem({ language = "code", code = "" }) {
  * Single Blockquote Item with One-Click Copy
  */
 export function BlockQuoteItem({ text = "" }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copyText } = useCopyFeedback();
 
-  const handleCopy = async () => {
-    const success = await copyToClipboard(text);
-    if (success) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
+  const handleCopy = () => copyText(text);
 
   return (
     <div className="relative group my-2 border-l-2 border-brand bg-panel-subtle py-2 px-3 rounded-r-md text-xs text-gray-200">

@@ -2,11 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer, {
   clearError,
+  sessionExpired,
   loginUser,
   registerUser,
   checkAuth,
   logoutUser,
 } from "../authSlice";
+import chatReducer, { setChatMessages } from "../chatSlice";
+import problemReducer from "../problemSlice";
 import { api } from "../../lib/api";
 
 vi.mock("../../lib/api", () => ({
@@ -18,12 +21,17 @@ vi.mock("../../lib/api", () => ({
 
 const createTestStore = () =>
   configureStore({
-    reducer: { auth: authReducer },
+    reducer: {
+      auth: authReducer,
+      chat: chatReducer,
+      problems: problemReducer,
+    },
   });
 
 describe("authSlice", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   it("returns expected initial state", () => {
@@ -55,7 +63,6 @@ describe("authSlice", () => {
       error: null,
     });
 
-    // Simulate failed login then clearError
     api.post.mockRejectedValueOnce({
       response: { data: { message: "Invalid credentials" } },
     });
@@ -67,8 +74,8 @@ describe("authSlice", () => {
     expect(store.getState().auth.error).toBeNull();
   });
 
-  it("registers a user on fulfilled registerUser", async () => {
-    const user = { _id: "u2", firstName: "Bob", email: "bob@example.com" };
+  it("registers a user with emailId payload and authenticates", async () => {
+    const user = { _id: "u2", firstName: "Bob", emailId: "bob@example.com" };
     api.post.mockResolvedValueOnce({ data: { user } });
 
     const store = createTestStore();
@@ -76,6 +83,11 @@ describe("authSlice", () => {
       registerUser({ firstName: "Bob", email: "bob@example.com", password: "Password1!" })
     );
 
+    expect(api.post).toHaveBeenCalledWith("/register", {
+      firstName: "Bob",
+      emailId: "bob@example.com",
+      password: "Password1!",
+    });
     expect(store.getState().auth.isAuthenticated).toBe(true);
     expect(store.getState().auth.user).toEqual(user);
   });
@@ -99,18 +111,44 @@ describe("authSlice", () => {
     expect(store.getState().auth.user).toBeNull();
   });
 
-  it("clears user state on logoutUser", async () => {
+  it("clears auth state, chat history, and code drafts on logoutUser and sessionExpired", async () => {
     const user = { _id: "u1", firstName: "Alice" };
     api.post.mockResolvedValueOnce({ data: { user } });
 
     const store = createTestStore();
     await store.dispatch(loginUser({ email: "alice@example.com", password: "Password1!" }));
-    expect(store.getState().auth.isAuthenticated).toBe(true);
+
+    store.dispatch(
+      setChatMessages({
+        channelId: "p1",
+        messages: [{ id: "m1", role: "user", text: "hi" }],
+      })
+    );
+    localStorage.setItem("code_p1_python", "print(1)");
+    localStorage.setItem("unrelated_theme", "dark");
 
     api.post.mockResolvedValueOnce({ data: { message: "Logged out" } });
     await store.dispatch(logoutUser());
 
     expect(store.getState().auth.isAuthenticated).toBe(false);
     expect(store.getState().auth.user).toBeNull();
+    expect(store.getState().chat.conversations).toEqual({});
+    expect(localStorage.getItem("dsa_chat_conversations")).toBeNull();
+    expect(localStorage.getItem("code_p1_python")).toBeNull();
+    expect(localStorage.getItem("unrelated_theme")).toBe("dark");
+
+    // Verify sessionExpired also wipes cached chat & drafts
+    store.dispatch(
+      setChatMessages({
+        channelId: "p2",
+        messages: [{ id: "m2", role: "user", text: "secret" }],
+      })
+    );
+    localStorage.setItem("code_p2_cpp", "int main(){}");
+    store.dispatch(sessionExpired());
+
+    expect(store.getState().chat.conversations).toEqual({});
+    expect(localStorage.getItem("dsa_chat_conversations")).toBeNull();
+    expect(localStorage.getItem("code_p2_cpp")).toBeNull();
   });
 });

@@ -8,6 +8,21 @@ const HEALTH_POLL_INTERVAL_MS = 3000;
 const WAKEUP_TOAST_ID = "algomentor-backend-wakeup";
 
 let inFlightWakeup = null;
+let unauthorizedHandler = null;
+
+/**
+ * Registers a callback invoked when an authenticated request fails with HTTP 401.
+ */
+export const setUnauthorizedHandler = (handler) => {
+  unauthorizedHandler = typeof handler === "function" ? handler : null;
+};
+
+const AUTH_EXEMPT_401_PATHS = ["/check", "/login", "/register", "/logout", "/problem/solved"];
+
+const shouldTriggerUnauthorizedHandler = (config) => {
+  const url = config?.url || "";
+  return !AUTH_EXEMPT_401_PATHS.some((path) => url.includes(path));
+};
 
 const createCancelError = () => {
   if (typeof axios.CanceledError === "function") {
@@ -145,6 +160,14 @@ api.interceptors.response.use(
       if (wokeUp) {
         return api.request(originalRequest);
       }
+    }
+
+    if (
+      status === 401 &&
+      unauthorizedHandler &&
+      shouldTriggerUnauthorizedHandler(originalRequest)
+    ) {
+      unauthorizedHandler(error);
     }
 
     if (error.code === "ECONNABORTED" || error.message?.includes("timeout")) {

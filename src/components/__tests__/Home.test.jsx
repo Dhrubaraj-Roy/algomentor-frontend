@@ -136,4 +136,52 @@ describe("Home problem filters", () => {
     expect(screen.queryByText("LRU Cache")).not.toBeInTheDocument();
     expect(screen.queryByText("Word Ladder")).not.toBeInTheDocument();
   });
+
+  it("renders pagination controls when totalPages > 1 and requests the next page", async () => {
+    const user = userEvent.setup();
+    api.get.mockImplementation((url, config) => {
+      if (url === "/problem/all") {
+        const page = config?.params?.page || 1;
+        return Promise.resolve({
+          data: {
+            problems: page === 1 ? SAMPLE_PROBLEMS.slice(0, 2) : [SAMPLE_PROBLEMS[2]],
+            page,
+            totalPages: 2,
+            totalProblems: 3,
+          },
+        });
+      }
+      return Promise.resolve({ data: {} });
+    });
+
+    const store = configureStore({
+      reducer: { auth: authReducer, problems: problemReducer },
+      preloadedState: {
+        auth: {
+          user: null,
+          isAuthenticated: false,
+          isCheckingAuth: false,
+          isLoading: false,
+          error: null,
+        },
+      },
+    });
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <Home />
+        </MemoryRouter>
+      </Provider>
+    );
+
+    expect(await screen.findByText("Two Sum")).toBeInTheDocument();
+    expect(screen.getByText("3 challenges")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(await screen.findByText("Word Ladder")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+  });
 });

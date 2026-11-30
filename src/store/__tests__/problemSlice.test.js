@@ -5,6 +5,7 @@ import problemReducer, {
   setDifficultyFilter,
   setTagFilter,
   setSearchQuery,
+  setPage,
   resetFilters,
   getAllProblems,
   getSolvedProblems,
@@ -33,14 +34,21 @@ describe("problemSlice", () => {
     vi.clearAllMocks();
   });
 
-  it("updates and resets filter state", () => {
+  it("updates filters, manages pagination page, and resets page on filter change", () => {
     const store = createTestStore();
+
+    store.dispatch(setPage(3));
+    expect(store.getState().problems.pagination.page).toBe(3);
 
     store.dispatch(setStatusFilter("solved"));
     store.dispatch(setDifficultyFilter("medium"));
-    store.dispatch(setTagFilter("graph"));
-    store.dispatch(setSearchQuery("dijkstra"));
+    expect(store.getState().problems.pagination.page).toBe(1);
 
+    store.dispatch(setPage(2));
+    store.dispatch(setTagFilter("graph"));
+    expect(store.getState().problems.pagination.page).toBe(1);
+
+    store.dispatch(setSearchQuery("dijkstra"));
     expect(store.getState().problems.filters).toEqual({
       status: "solved",
       difficulty: "medium",
@@ -48,6 +56,7 @@ describe("problemSlice", () => {
       search: "dijkstra",
     });
 
+    store.dispatch(setPage(4));
     store.dispatch(resetFilters());
     expect(store.getState().problems.filters).toEqual({
       status: "all",
@@ -55,16 +64,30 @@ describe("problemSlice", () => {
       tag: "all",
       search: "",
     });
+    expect(store.getState().problems.pagination.page).toBe(1);
   });
 
-  it("fetches problems via getAllProblems and handles errors", async () => {
-    const sample = [{ _id: "p1", title: "Two Sum", difficulty: "easy", tags: ["array"] }];
-    api.get.mockResolvedValueOnce({ data: { problems: sample } });
+  it("fetches paginated problems via getAllProblems and handles errors", async () => {
+    const sample = [{ _id: "p1", title: "Two Sum", difficulty: "easy", tags: ["Array"] }];
+    api.get.mockResolvedValueOnce({
+      data: { problems: sample, page: 2, totalPages: 6, totalProblems: 115 },
+    });
 
     const store = createTestStore();
-    await store.dispatch(getAllProblems());
+    await store.dispatch(getAllProblems({ page: 2, limit: 20 }));
 
+    expect(api.get).toHaveBeenCalledWith(
+      "/problem/all",
+      expect.objectContaining({ params: { page: 2, limit: 20 } })
+    );
     expect(store.getState().problems.problems).toEqual(sample);
+    expect(store.getState().problems.pagination).toEqual({
+      page: 2,
+      limit: 20,
+      totalPages: 6,
+      totalProblems: 115,
+    });
+    expect(store.getState().problems.availableTags).toEqual(["array"]);
     expect(store.getState().problems.isLoading).toBe(false);
     expect(store.getState().problems.error).toBeNull();
 
@@ -86,7 +109,7 @@ describe("problemSlice", () => {
   it("creates, updates, and deletes problems in store state", async () => {
     const p1 = { _id: "p1", title: "Two Sum", difficulty: "easy" };
     const p2 = { _id: "p2", title: "LRU Cache", difficulty: "medium" };
-    api.get.mockResolvedValueOnce({ data: { problems: [p1] } });
+    api.get.mockResolvedValueOnce({ data: { problems: [p1], totalProblems: 1 } });
 
     const store = createTestStore();
     await store.dispatch(getAllProblems());

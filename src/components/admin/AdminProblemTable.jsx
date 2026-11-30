@@ -1,7 +1,7 @@
 import React from "react";
 import { Edit3, Search, Trash2, Video } from "lucide-react";
 import DifficultyBadge from "../DifficultyBadge";
-import { Spinner } from "../ui";
+import { Pagination, Spinner } from "../ui";
 
 /**
  * Filterable problem management table for admins.
@@ -9,6 +9,8 @@ import { Spinner } from "../ui";
 export default function AdminProblemTable({
   problems,
   filteredProblems,
+  pagination,
+  onPageChange,
   isLoading,
   searchTerm,
   onSearchChange,
@@ -162,6 +164,14 @@ export default function AdminProblemTable({
                 ))}
               </tbody>
             </table>
+            {pagination && onPageChange && (
+              <Pagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                totalItems={pagination.totalProblems}
+                onPageChange={onPageChange}
+              />
+            )}
           </div>
         )}
       </div>
