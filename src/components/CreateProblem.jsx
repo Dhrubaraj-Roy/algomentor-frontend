@@ -743,7 +743,7 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2 rounded-md bg-brand hover:bg-brand-hover text-canvas font-semibold transition-colors flex items-center gap-2 shadow-xs disabled:opacity-50"
+            className="px-5 py-2 rounded-lg bg-[#f4f4f5] hover:bg-white text-[#0d0d0f] font-semibold transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
               <div className="w-3.5 h-3.5 rounded-full border border-black border-t-transparent animate-spin"></div>
@@ -803,7 +803,7 @@ export default function CreateProblem({ onNavigateToAdmin, onNavigateToHome }) {
                 type="button"
                 onClick={handleApplyJson}
                 disabled={!jsonInput.trim()}
-                className="px-4 py-1.5 rounded bg-brand text-canvas font-semibold hover:bg-brand-hover transition-colors disabled:opacity-40"
+                className="px-4 py-1.5 rounded-lg bg-[#f4f4f5] text-[#0d0d0f] font-semibold hover:bg-white transition-colors disabled:opacity-40 cursor-pointer"
               >
                 Apply JSON
               </button>

@@ -30,7 +30,20 @@ export async function onRequest(context) {
   const targetUrl = `${backendBase}/${subPath}${incomingUrl.search}`;
 
   const upstreamHeaders = new Headers(request.headers);
-  upstreamHeaders.delete("host");
+  const hopOrEdgeHeaders = [
+    "host",
+    "connection",
+    "content-length",
+    "cdn-loop",
+    "cf-connecting-ip",
+    "cf-ipcountry",
+    "cf-ray",
+    "cf-visitor",
+    "cf-worker",
+  ];
+  for (const headerName of hopOrEdgeHeaders) {
+    upstreamHeaders.delete(headerName);
+  }
   upstreamHeaders.set("x-forwarded-host", incomingUrl.host);
   upstreamHeaders.set("x-forwarded-proto", incomingUrl.protocol.replace(":", ""));
 
@@ -44,6 +57,37 @@ export async function onRequest(context) {
       redirect: "manual",
     });
 
+    const contentType = upstreamResponse.headers.get("content-type") || "";
+
+    // Replace raw HTML gateway error pages (e.g. Render 502 while waking up) with compact JSON
+    if (
+      upstreamResponse.status >= 502 &&
+      upstreamResponse.status <= 504 &&
+      !contentType.includes("application/json")
+    ) {
+      await upstreamResponse.body?.cancel?.().catch(() => {});
+      const errorHeaders = new Headers({
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      });
+      const renderRouting = upstreamResponse.headers.get("x-render-routing");
+      if (renderRouting) {
+        errorHeaders.set("x-render-routing", renderRouting);
+      }
+
+      return new Response(
+        JSON.stringify({
+          message:
+            "Backend server is waking up or temporarily unavailable. Please wait a moment and try again.",
+          code: "BACKEND_UNAVAILABLE",
+        }),
+        {
+          status: upstreamResponse.status,
+          headers: errorHeaders,
+        }
+      );
+    }
+
     const responseHeaders = new Headers(upstreamResponse.headers);
 
     if (typeof upstreamResponse.headers.getSetCookie === "function") {
@@ -56,7 +100,6 @@ export async function onRequest(context) {
       }
     }
 
-    const contentType = upstreamResponse.headers.get("content-type") || "";
     if (contentType.includes("text/event-stream")) {
       responseHeaders.set("cache-control", "no-cache, no-transform");
     }

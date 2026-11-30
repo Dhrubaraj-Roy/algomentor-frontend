@@ -50,13 +50,13 @@ export default function ConfirmModal({
       Icon: AlertTriangle,
     },
     warning: {
-      iconBg: "bg-amber-500/10 text-medium border-amber-500/20",
-      buttonBg: "bg-brand hover:bg-brand-hover text-canvas",
+      iconBg: "bg-panel-elevated text-primary border-border-subtle",
+      buttonBg: "bg-[#f4f4f5] hover:bg-white text-[#0d0d0f]",
       Icon: AlertCircle,
     },
     brand: {
       iconBg: "bg-brand/10 text-brand border-brand/20",
-      buttonBg: "bg-brand hover:bg-brand-hover text-canvas",
+      buttonBg: "bg-[#238636] hover:bg-[#2ea043] text-white",
       Icon: Check,
     },
   };

@@ -25,7 +25,7 @@ export default function NotFound() {
         <div className="pt-2">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-brand hover:bg-brand-hover text-canvas transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-[#f4f4f5] hover:bg-white text-[#0d0d0f] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Problems</span>

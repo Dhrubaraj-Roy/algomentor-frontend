@@ -16,9 +16,9 @@ import {
   Search,
   Filter,
   RotateCcw,
-  Sparkles,
   ChevronRight,
 } from "lucide-react";
+import DifficultyBadge from "./DifficultyBadge";
 
 export default function Home({ onSelectProblem }) {
   const navigate = useNavigate();
@@ -99,21 +99,6 @@ export default function Home({ onSelectProblem }) {
     });
   }, [problems, solvedIdSet, filters]);
 
-  // Authentic LeetCode difficulty colored text
-  const renderDifficulty = (difficulty) => {
-    const diff = difficulty?.toLowerCase();
-    if (diff === "easy") {
-      return <span className="text-easy font-medium text-xs">Easy</span>;
-    }
-    if (diff === "medium") {
-      return <span className="text-medium font-medium text-xs">Medium</span>;
-    }
-    if (diff === "hard") {
-      return <span className="text-hard font-medium text-xs">Hard</span>;
-    }
-    return <span className="text-gray-400 font-medium text-xs">{difficulty}</span>;
-  };
-
   const totalProblemsCount = problems.length;
   const solvedCount = solvedIdSet.size;
   const solvedPercentage =
@@ -127,64 +112,69 @@ export default function Home({ onSelectProblem }) {
   const hardTotal = problems.filter((p) => p.difficulty?.toLowerCase() === "hard").length;
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-5">
       {/* 1. Header & Progress Summary Card */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-panel rounded-xl border border-border p-5 sm:p-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Problemset
-          </h1>
-          <p className="text-xs text-gray-400 mt-1">
-            Browse and practice programming challenges across data structures and algorithms.
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+              Problemset
+            </h1>
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-panel-subtle border border-border text-secondary">
+              {totalProblemsCount} challenges
+            </span>
+          </div>
+          <p className="text-xs text-secondary max-w-xl">
+            Browse and solve curated data structures and algorithm challenges in an obsidian workspace.
           </p>
         </div>
 
         {/* User Progress Stats */}
         {isAuthenticated ? (
-          <div className="bg-panel-subtle border border-border rounded-lg p-3.5 sm:min-w-[260px] shrink-0 space-y-2">
+          <div className="bg-panel-subtle border border-border rounded-xl p-3.5 sm:min-w-[270px] shrink-0 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-gray-400 font-medium">Solved</span>
-              <span className="font-semibold text-white">
+              <span className="text-secondary font-medium">Solved</span>
+              <span className="font-mono font-semibold text-white">
                 <span className="text-brand">{solvedCount}</span> / {totalProblemsCount}
               </span>
             </div>
-            <div className="w-full h-1.5 bg-border rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-panel-elevated rounded-full overflow-hidden">
               <div
                 className="h-full bg-brand rounded-full transition-all duration-300"
                 style={{ width: `${solvedPercentage}%` }}
               ></div>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-gray-400 pt-0.5">
+            <div className="flex items-center justify-between text-[11px] text-secondary pt-0.5 font-mono">
               <span>
-                Easy: <strong className="text-easy">{easyTotal}</strong>
+                Easy <strong className="text-easy">{easyTotal}</strong>
               </span>
               <span>
-                Med: <strong className="text-medium">{medTotal}</strong>
+                Med <strong className="text-medium">{medTotal}</strong>
               </span>
               <span>
-                Hard: <strong className="text-hard">{hardTotal}</strong>
+                Hard <strong className="text-hard">{hardTotal}</strong>
               </span>
             </div>
           </div>
         ) : (
-          <div className="text-xs text-gray-400 max-w-xs">
-            Sign in to track your solved problems, review submissions, and earn badges.
+          <div className="text-xs text-secondary bg-panel-subtle border border-border rounded-xl px-4 py-3 max-w-xs">
+            Sign in to track solved problems, benchmark runtime, and chat with the DSA Tutor.
           </div>
         )}
       </div>
 
-      {/* 2. Real-World Filter & Search Bar */}
-      <div className="bg-panel rounded-xl border border-border p-3.5 sm:p-4">
+      {/* 2. GitHub-style Filter & Search Bar */}
+      <div className="bg-panel rounded-xl border border-border p-3 sm:p-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Status Switcher */}
           <div className="flex items-center bg-panel-subtle p-1 rounded-lg border border-border text-xs self-start sm:self-auto">
             <button
               type="button"
               onClick={() => dispatch(setStatusFilter("all"))}
-              className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                 filters.status === "all"
-                  ? "bg-panel-elevated text-white shadow-xs"
-                  : "text-gray-400 hover:text-white"
+                  ? "bg-panel-elevated text-white border border-border"
+                  : "text-secondary hover:text-white border border-transparent"
               }`}
             >
               All Problems
@@ -193,10 +183,10 @@ export default function Home({ onSelectProblem }) {
               type="button"
               disabled={!isAuthenticated}
               onClick={() => dispatch(setStatusFilter("solved"))}
-              className={`px-3 py-1.5 rounded-md font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`px-3 py-1 rounded-md font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                 filters.status === "solved"
-                  ? "bg-panel-elevated text-easy shadow-xs"
-                  : "text-gray-400 hover:text-white"
+                  ? "bg-panel-elevated text-easy border border-border"
+                  : "text-secondary hover:text-white border border-transparent"
               }`}
               title={!isAuthenticated ? "Log in to view solved problems" : ""}
             >
@@ -205,16 +195,16 @@ export default function Home({ onSelectProblem }) {
           </div>
 
           {/* Search & Dropdown Selects */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Search Input */}
-            <div className="relative flex-1 sm:w-60 min-w-[180px]">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+            <div className="relative flex-1 sm:w-64 min-w-[180px]">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
               <input
                 type="text"
-                placeholder="Search questions..."
+                placeholder="Filter by title or tag..."
                 value={filters.search}
                 onChange={(e) => dispatch(setSearchQuery(e.target.value))}
-                className="w-full h-8 pl-8 pr-3 text-xs bg-panel-subtle border border-border rounded-md text-white placeholder:text-gray-500 focus:outline-none focus:border-brand transition-colors"
+                className="w-full h-8 pl-8 pr-3 text-xs bg-panel-subtle border border-border rounded-lg text-white placeholder:text-muted focus:outline-none focus:border-brand transition-colors"
               />
             </div>
 
@@ -222,10 +212,10 @@ export default function Home({ onSelectProblem }) {
             <select
               value={filters.difficulty}
               onChange={(e) => dispatch(setDifficultyFilter(e.target.value))}
-              className="h-8 px-2.5 text-xs bg-panel-subtle border border-border rounded-md text-gray-300 focus:outline-none focus:border-brand cursor-pointer"
+              className="h-8 px-2.5 text-xs bg-panel-subtle border border-border rounded-lg text-primary focus:outline-none focus:border-brand cursor-pointer"
               aria-label="Filter by difficulty"
             >
-              <option value="all">Difficulty</option>
+              <option value="all">Difficulty: All</option>
               <option value="easy">Easy</option>
               <option value="medium">Medium</option>
               <option value="hard">Hard</option>
@@ -235,10 +225,10 @@ export default function Home({ onSelectProblem }) {
             <select
               value={filters.tag}
               onChange={(e) => dispatch(setTagFilter(e.target.value))}
-              className="h-8 px-2.5 text-xs bg-panel-subtle border border-border rounded-md text-gray-300 focus:outline-none focus:border-brand max-w-[150px] truncate cursor-pointer"
+              className="h-8 px-2.5 text-xs bg-panel-subtle border border-border rounded-lg text-primary focus:outline-none focus:border-brand max-w-[155px] truncate cursor-pointer"
               aria-label="Filter by tag"
             >
-              <option value="all">Tags</option>
+              <option value="all">Tag: All</option>
               {availableTags.map((tag) => (
                 <option key={tag} value={tag}>
                   {tag.charAt(0).toUpperCase() + tag.slice(1)}
@@ -254,7 +244,7 @@ export default function Home({ onSelectProblem }) {
               <button
                 type="button"
                 onClick={() => dispatch(resetFilters())}
-                className="h-8 px-2.5 rounded-md border border-border text-xs text-gray-400 hover:text-white hover:bg-panel-hover flex items-center gap-1 transition-colors"
+                className="h-8 px-2.5 rounded-lg border border-border text-xs text-secondary hover:text-white hover:bg-panel-hover flex items-center gap-1 transition-colors cursor-pointer"
                 title="Reset filters"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -265,8 +255,8 @@ export default function Home({ onSelectProblem }) {
         </div>
       </div>
 
-      {/* 3. Problems List Table - Real-World LeetCode Table */}
-      <div className="bg-panel rounded-xl border border-border overflow-hidden shadow-xs">
+      {/* 3. Problems List Table — GitHub Repo-Table Density */}
+      <div className="bg-panel rounded-xl border border-border overflow-hidden">
         {isLoading ? (
           <div className="p-16 text-center flex flex-col items-center justify-center space-y-3">
             <div className="w-7 h-7 rounded-full border-2 border-brand border-t-transparent animate-spin"></div>
@@ -293,39 +283,39 @@ export default function Home({ onSelectProblem }) {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-border bg-panel-header text-[11px] font-medium text-gray-400 uppercase tracking-wider">
-                  <th className="py-3 px-4 w-14 text-center">Status</th>
-                  <th className="py-3 px-4">Title</th>
-                  <th className="py-3 px-4 w-28">Difficulty</th>
-                  <th className="py-3 px-4 hidden md:table-cell">Tags</th>
-                  <th className="py-3 px-4 w-24 text-right">Action</th>
+                <tr className="border-b border-border bg-panel-header text-[11px] font-medium text-secondary uppercase tracking-wider">
+                  <th className="py-2.5 px-4 w-14 text-center">Status</th>
+                  <th className="py-2.5 px-4">Problem</th>
+                  <th className="py-2.5 px-4 w-28">Difficulty</th>
+                  <th className="py-2.5 px-4 hidden md:table-cell">Topics</th>
+                  <th className="py-2.5 px-4 w-24 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/70 text-xs">
+              <tbody className="divide-y divide-border/80 text-xs">
                 {filteredProblems.map((prob, index) => {
                   const isSolved = solvedIdSet.has(prob._id);
-                  const problemNumber = index + 1;
+                  const problemNumber = String(index + 1).padStart(2, "0");
 
                   return (
                     <tr
                       key={prob._id || index}
-                      className="hover:bg-panel-hover/60 transition-colors group"
+                      className="hover:bg-panel-hover/65 transition-colors group"
                     >
                       {/* Status */}
-                      <td className="py-3.5 px-4 text-center">
+                      <td className="py-3 px-4 text-center">
                         {isSolved ? (
                           <span title="Solved" className="inline-flex text-easy">
                             <CheckCircle2 className="w-4 h-4" />
                           </span>
                         ) : (
-                          <span title="Unsolved" className="inline-flex text-gray-600">
+                          <span title="Unsolved" className="inline-flex text-muted">
                             <Circle className="w-3.5 h-3.5" />
                           </span>
                         )}
                       </td>
 
                       {/* Title */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3 px-4">
                         <div
                           role="button"
                           tabIndex={0}
@@ -339,24 +329,24 @@ export default function Home({ onSelectProblem }) {
                                 handleSelectProblem(prob._id || prob.id);
                             }
                           }}
-                          className="flex items-center gap-2 cursor-pointer group-hover:text-brand transition-colors"
+                          className="flex items-center gap-2.5 cursor-pointer"
                         >
-                          <span className="text-gray-400 font-mono text-[11px]">
-                            {problemNumber}.
+                          <span className="text-muted font-mono text-[11px]">
+                            {problemNumber}
                           </span>
-                          <span className="font-medium text-sm text-primary group-hover:text-brand transition-colors">
+                          <span className="font-medium text-[13px] text-primary group-hover:text-white group-hover:underline decoration-border-subtle underline-offset-4 transition-colors">
                             {prob.title}
                           </span>
                         </div>
                       </td>
 
-                      {/* Difficulty (Clean text, not loud badge) */}
-                      <td className="py-3.5 px-4">
-                        {renderDifficulty(prob.difficulty)}
+                      {/* Difficulty */}
+                      <td className="py-3 px-4">
+                        <DifficultyBadge difficulty={prob.difficulty} />
                       </td>
 
                       {/* Tags */}
-                      <td className="py-3.5 px-4 hidden md:table-cell">
+                      <td className="py-3 px-4 hidden md:table-cell">
                         <div className="flex flex-wrap gap-1.5">
                           {Array.isArray(prob.tags) && prob.tags.length > 0 ? (
                             prob.tags.map((tag, tIndex) => (
@@ -368,33 +358,34 @@ export default function Home({ onSelectProblem }) {
                                     setTagFilter(tag.toLowerCase().trim())
                                   )
                                 }
-                                className={`px-2 py-0.5 rounded-full text-[11px] transition-colors ${
+                                className={`px-2 py-0.5 rounded-full text-[11px] transition-colors cursor-pointer ${
                                   filters.tag.toLowerCase() ===
                                   tag.toLowerCase().trim()
-                                    ? "bg-brand text-canvas font-medium"
-                                    : "bg-panel-subtle text-gray-400 hover:text-white border border-border"
+                                    ? "bg-brand/15 text-brand border border-brand/30 font-medium"
+                                    : "bg-panel-subtle text-secondary hover:text-white border border-border"
                                 }`}
                               >
                                 {tag}
                               </button>
                             ))
                           ) : (
-                            <span className="text-gray-600 text-xs">--</span>
+                            <span className="text-muted text-xs">--</span>
                           )}
                         </div>
                       </td>
 
                       {/* Action */}
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3 px-4 text-right">
                         <button
                           type="button"
                           onClick={() =>
                             handleSelectProblem &&
                             handleSelectProblem(prob._id || prob.id)
                           }
-                          className="px-3 py-1 rounded-md text-xs font-medium text-gray-300 hover:text-white bg-panel-subtle hover:bg-panel-hover border border-border-subtle transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-primary hover:text-white bg-panel-subtle hover:bg-panel-elevated border border-border-subtle transition-colors cursor-pointer"
                         >
-                          Solve
+                          <span>Solve</span>
+                          <ChevronRight className="w-3 h-3 text-muted group-hover:text-brand transition-colors" />
                         </button>
                       </td>
                     </tr>

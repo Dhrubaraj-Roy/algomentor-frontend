@@ -10,6 +10,8 @@ import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import ConfirmModal from "./ConfirmModal";
 import ErrorBoundary from "./ErrorBoundary";
+import Logo from "./Logo";
+import DifficultyBadge from "./DifficultyBadge";
 import {
   fetchProblemById,
   runCodeApi,
@@ -437,15 +439,23 @@ export default function ProblemDetail({
     }
   };
 
-  const renderDifficulty = (diff) => {
-    const d = diff?.toLowerCase();
-    if (d === "easy") {
-      return <span className="text-easy font-medium text-xs">Easy</span>;
-    }
-    if (d === "medium") {
-      return <span className="text-medium font-medium text-xs">Medium</span>;
-    }
-    return <span className="text-hard font-medium text-xs">Hard</span>;
+  const handleEditorWillMount = (monaco) => {
+    monaco.editor.defineTheme("algomentor-obsidian", {
+      base: "vs-dark",
+      inherit: true,
+      rules: [],
+      colors: {
+        "editor.background": "#0d0d0f",
+        "editorGutter.background": "#0d0d0f",
+        "editor.lineHighlightBackground": "#16161a",
+        "editor.selectionBackground": "#3fb9502e",
+        "editorCursor.foreground": "#3fb950",
+        "editorLineNumber.foreground": "#52525b",
+        "editorLineNumber.activeForeground": "#d4d4d8",
+        "editorIndentGuide.background1": "#202026",
+        "editorIndentGuide.activeBackground1": "#32323c",
+      },
+    });
   };
 
   if (isLoadingProblem) {
@@ -473,7 +483,7 @@ export default function ProblemDetail({
           <button
             type="button"
             onClick={handleGoHome}
-            className="px-4 py-2 rounded-md bg-brand text-canvas text-xs font-semibold hover:bg-brand-hover transition-colors"
+            className="px-4 py-2 rounded-full bg-[#f4f4f5] text-[#0d0d0f] text-xs font-semibold hover:bg-white transition-colors cursor-pointer"
           >
             Back to Problems
           </button>
@@ -484,54 +494,55 @@ export default function ProblemDetail({
 
   return (
     <div className="flex flex-col h-screen bg-canvas text-primary overflow-hidden">
-      {/* Top IDE Command Bar - Real-World LeetCode Toolbar */}
-      <header className="h-[46px] bg-panel border-b border-border px-3 sm:px-4 flex items-center justify-between shrink-0">
-        {/* Left: Back to problem list + Title */}
-        <div className="flex items-center gap-3 min-w-0">
+      {/* Top IDE Command Bar — Antigravity + GitHub Header */}
+      <header className="h-[46px] bg-canvas border-b border-border px-3 sm:px-4 flex items-center justify-between shrink-0">
+        {/* Left: Brand + Back to problem list + Title */}
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={handleGoHome}
-            className="flex items-center gap-1 text-xs text-gray-400 hover:text-white transition-colors"
+            className="flex items-center gap-2 text-xs text-secondary hover:text-white transition-colors cursor-pointer shrink-0"
             title="Return to Problem List"
           >
-            <ChevronLeft className="w-4 h-4" />
-            <span className="hidden sm:inline">Problem List</span>
+            <Logo className="w-5 h-5" />
+            <ChevronLeft className="w-3.5 h-3.5 -ml-0.5" />
+            <span className="hidden sm:inline font-medium">Problems</span>
           </button>
 
-          <span className="text-gray-600">|</span>
+          <span className="text-border-subtle">/</span>
 
           <div className="flex items-center gap-2 truncate">
-            <span className="text-xs font-semibold text-white truncate max-w-[220px] sm:max-w-md">
+            <span className="text-xs font-semibold text-white truncate max-w-[200px] sm:max-w-md">
               {problem.title}
             </span>
-            {renderDifficulty(problem.difficulty)}
+            <DifficultyBadge difficulty={problem.difficulty} />
           </div>
         </div>
 
-        {/* Center: Run & Submit Buttons (Authentic LeetCode styles) */}
+        {/* Center: Run & Submit Buttons */}
         <div className="flex items-center gap-2">
-          {/* Run Button: Dark Neutral Pill */}
+          {/* Run Button: Dark Obsidian Pill */}
           <button
             type="button"
             onClick={handleRunCode}
             disabled={isRunning || isSubmitting}
-            className="flex items-center gap-1.5 px-3 py-1 rounded bg-border hover:bg-panel-hover border border-border-subtle text-xs font-medium text-gray-200 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-panel-elevated hover:bg-panel-hover border border-border-subtle text-xs font-medium text-primary transition-colors disabled:opacity-50 cursor-pointer"
             title="Run against visible test cases"
           >
             {isRunning ? (
-              <div className="w-3 h-3 rounded-full border border-gray-300 border-t-transparent animate-spin"></div>
+              <div className="w-3 h-3 rounded-full border border-primary border-t-transparent animate-spin"></div>
             ) : (
-              <Play className="w-3.5 h-3.5 text-gray-300 fill-current" />
+              <Play className="w-3.5 h-3.5 text-secondary fill-current" />
             )}
             <span>Run</span>
           </button>
 
-          {/* Submit Button: Official LeetCode Emerald Green */}
+          {/* Submit Button: Crisp GitHub Emerald Green */}
           <button
             type="button"
             onClick={handleSubmitCode}
             disabled={isRunning || isSubmitting}
-            className="flex items-center gap-1.5 px-3.5 py-1 rounded bg-easy hover:bg-easy-hover text-xs font-semibold text-white transition-colors disabled:opacity-50 shadow-xs"
+            className="flex items-center gap-1.5 px-3.5 py-1 rounded-md bg-[#238636] hover:bg-[#2ea043] border border-[#3fb950]/35 text-xs font-semibold text-white transition-colors disabled:opacity-50 cursor-pointer"
             title="Submit solution for complete evaluation"
           >
             {isSubmitting ? (
@@ -546,11 +557,11 @@ export default function ProblemDetail({
         {/* Right: Auth info */}
         <div className="flex items-center gap-2">
           {isAuthenticated && user ? (
-            <div className="hidden sm:flex items-center gap-1.5 text-xs text-gray-400">
-              <div className="w-4 h-4 rounded-full bg-brand text-canvas text-[10px] font-bold flex items-center justify-center">
+            <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-panel border border-border text-xs text-secondary">
+              <div className="w-4 h-4 rounded-full bg-[#f4f4f5] text-[#0d0d0f] text-[10px] font-bold flex items-center justify-center">
                 {(user.firstName || user.email || "U")[0].toUpperCase()}
               </div>
-              <span className="truncate max-w-[100px]">
+              <span className="truncate max-w-[100px] text-primary font-medium">
                 {user.firstName || user.email}
               </span>
             </div>
@@ -558,7 +569,7 @@ export default function ProblemDetail({
             <button
               type="button"
               onClick={handleGoLogin}
-              className="px-2.5 py-1 rounded text-xs text-brand hover:bg-brand/10 border border-brand/30 transition-colors"
+              className="px-3 py-1 rounded-full text-xs font-semibold bg-[#f4f4f5] hover:bg-white text-[#0d0d0f] transition-colors cursor-pointer"
             >
               Sign In
             </button>
@@ -659,7 +670,7 @@ export default function ProblemDetail({
                   </h1>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {renderDifficulty(problem.difficulty)}
+                    <DifficultyBadge difficulty={problem.difficulty} />
 
                     {Array.isArray(problem.tags) &&
                       problem.tags.map((tag, tIdx) => (
@@ -1014,11 +1025,12 @@ export default function ProblemDetail({
               <Editor
                 height="100%"
                 language={selectedLanguage === "cpp" ? "cpp" : "python"}
-                theme="vs-dark"
+                theme="algomentor-obsidian"
+                beforeMount={handleEditorWillMount}
                 value={code}
                 onChange={handleCodeChange}
                 loading={
-                  <div className="flex items-center justify-center h-full bg-panel-subtle text-gray-400 text-xs">
+                  <div className="flex items-center justify-center h-full bg-canvas text-secondary text-xs">
                     Loading code editor...
                   </div>
                 }
@@ -1147,7 +1159,7 @@ export default function ProblemDetail({
                                 ? "text-easy"
                                 : submissionResult.status === "Pending" ||
                                     submissionResult.status === "Queued"
-                                  ? "text-medium"
+                                  ? "text-primary"
                                   : "text-hard"
                             }`}
                           >

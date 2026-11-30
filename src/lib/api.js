@@ -1,22 +1,129 @@
 import axios from "axios";
+import { toast } from "sonner";
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
+const COLD_START_TIMEOUT_MS = 65000;
+const HEALTH_ATTEMPT_TIMEOUT_MS = 45000;
+const HEALTH_POLL_INTERVAL_MS = 3000;
+const WAKEUP_TOAST_ID = "algomentor-backend-wakeup";
+
+let inFlightWakeup = null;
+
+const createCancelError = () => {
+  if (typeof axios.CanceledError === "function") {
+    return new axios.CanceledError("Request canceled");
+  }
+  const cancelErr = new Error("Request canceled");
+  cancelErr.name = "CanceledError";
+  cancelErr.code = "ERR_CANCELED";
+  return cancelErr;
+};
+
+const raceWithSignal = (promise, signal) => {
+  if (!signal) return promise;
+  if (signal.aborted) {
+    return Promise.reject(createCancelError());
+  }
+
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(createCancelError());
+    signal.addEventListener("abort", onAbort, { once: true });
+
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (err) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(err);
+      }
+    );
+  });
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Single-flight backend warm-up helper.
+ * Polls `/health` until the Render free-tier instance wakes up (up to ~65s).
+ */
+const wakeUpBackend = () => {
+  if (inFlightWakeup) {
+    return inFlightWakeup;
+  }
+
+  inFlightWakeup = (async () => {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      return false;
+    }
+
+    const deadline = Date.now() + COLD_START_TIMEOUT_MS;
+    toast.loading("Waking up backend server (30–60s)...", {
+      id: WAKEUP_TOAST_ID,
+    });
+
+    try {
+      while (Date.now() < deadline) {
+        const remaining = deadline - Date.now();
+        const attemptController = new AbortController();
+        const attemptTimer = setTimeout(
+          () => attemptController.abort(),
+          Math.min(HEALTH_ATTEMPT_TIMEOUT_MS, Math.max(remaining, 1000))
+        );
+
+        try {
+          const res = await fetch(`${API_BASE_URL}/health`, {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+            signal: attemptController.signal,
+          });
+          clearTimeout(attemptTimer);
+
+          if (res.ok) {
+            toast.success("Backend server is ready.", {
+              id: WAKEUP_TOAST_ID,
+              duration: 2000,
+            });
+            return true;
+          }
+        } catch (_) {
+          clearTimeout(attemptTimer);
+        }
+
+        const timeLeft = deadline - Date.now();
+        if (timeLeft <= 0) break;
+        await sleep(Math.min(HEALTH_POLL_INTERVAL_MS, timeLeft));
+      }
+
+      toast.dismiss(WAKEUP_TOAST_ID);
+      return false;
+    } finally {
+      inFlightWakeup = null;
+    }
+  })();
+
+  return inFlightWakeup;
+};
 
 /**
  * Unified Axios instance with standard configuration.
- * Automatically handles baseURL, cookies, and 10-second timeout.
+ * Automatically handles baseURL, cookies, and 65-second cold-start timeout.
  */
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
   withCredentials: true, // Allows HTTP-only cookies to be sent and received
-  timeout: 10000, // 10-second timeout to prevent infinite hanging spinners
+  timeout: COLD_START_TIMEOUT_MS, // Allows Render free-tier cold starts (30-60s) to finish
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-// Response interceptor: Normalizes timeout errors and formats error messages
+// Response interceptor: Retries cold-start 502/503/504 responses after waking backend and normalizes errors
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     // Pass through canceled requests silently
     if (
       axios.isCancel(error) ||
@@ -26,17 +133,42 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (error.code === "ECONNABORTED" || error.message?.includes("timeout")) {
-      error.message =
-        "The request took too long and timed out. Please check your network connection and retry.";
+    const originalRequest = error.config;
+    const status = error.response?.status;
+    const isGatewayColdStart = status === 502 || status === 503 || status === 504;
+    const isNetworkOrTimeout =
+      !error.response &&
+      (error.code === "ERR_NETWORK" || error.code === "ECONNABORTED");
+
+    if (
+      originalRequest &&
+      !originalRequest._coldStartRetried &&
+      (isGatewayColdStart || isNetworkOrTimeout)
+    ) {
+      originalRequest._coldStartRetried = true;
+      const wokeUp = await raceWithSignal(wakeUpBackend(), originalRequest.signal);
+      if (wokeUp) {
+        return api.request(originalRequest);
+      }
     }
 
-    // Standardized user-facing error message
-    error.userMessage =
-      error.response?.data?.message ||
-      error.response?.data?.error ||
-      error.message ||
-      "An unexpected network error occurred.";
+    if (error.code === "ECONNABORTED" || error.message?.includes("timeout")) {
+      error.message =
+        "The request took too long and timed out. The server may still be waking up—please retry in a moment.";
+    }
+
+    if (status === 502 || status === 503 || status === 504) {
+      error.userMessage =
+        error.response?.data?.message ||
+        "The backend server is waking up or temporarily unavailable. Please wait a few seconds and try again.";
+    } else {
+      // Standardized user-facing error message
+      error.userMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        "An unexpected network error occurred.";
+    }
 
     return Promise.reject(error);
   }

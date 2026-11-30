@@ -438,7 +438,7 @@ export default function VideoUploadModal({
               )}
 
               {fileError && (
-                <div className="p-2.5 rounded bg-amber-500/10 border border-amber-500/25 text-medium flex items-center gap-1.5">
+                <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-hard flex items-center gap-1.5">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{fileError}</span>
                 </div>
@@ -488,7 +488,7 @@ export default function VideoUploadModal({
                 type="button"
                 onClick={handleUploadVideo}
                 disabled={!selectedFile || isUploading}
-                className="px-3.5 py-1.5 rounded bg-brand hover:bg-brand-hover text-canvas font-semibold transition-colors disabled:opacity-40"
+                className="px-3.5 py-1.5 rounded-lg bg-[#f4f4f5] hover:bg-white text-[#0d0d0f] font-semibold transition-colors disabled:opacity-40 cursor-pointer"
               >
                 Upload Video
               </button>

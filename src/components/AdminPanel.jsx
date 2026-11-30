@@ -25,6 +25,7 @@ import {
   Video,
 } from "lucide-react";
 import VideoUploadModal from "./VideoUploadModal";
+import DifficultyBadge from "./DifficultyBadge";
 
 export default function AdminPanel({
   onNavigateToHome,
@@ -448,17 +449,6 @@ export default function AdminPanel({
     }
   };
 
-  const renderDifficulty = (difficulty) => {
-    const diff = difficulty?.toLowerCase();
-    if (diff === "easy") {
-      return <span className="text-easy font-medium text-xs">Easy</span>;
-    }
-    if (diff === "medium") {
-      return <span className="text-medium font-medium text-xs">Medium</span>;
-    }
-    return <span className="text-hard font-medium text-xs">Hard</span>;
-  };
-
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
       {/* Top Admin Header */}
@@ -492,7 +482,7 @@ export default function AdminPanel({
           <button
             type="button"
             onClick={handleGoCreateProblem || handleOpenCreateModal}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-brand hover:bg-brand-hover text-canvas font-semibold transition-colors shadow-xs"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#f4f4f5] hover:bg-white text-[#0d0d0f] font-semibold transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Problem</span>
@@ -644,7 +634,7 @@ export default function AdminPanel({
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        {renderDifficulty(prob.difficulty)}
+                        <DifficultyBadge difficulty={prob.difficulty} />
                       </td>
                       <td className="py-3 px-4 hidden md:table-cell">
                         <div className="flex flex-wrap gap-1">
@@ -950,7 +940,7 @@ export default function AdminPanel({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-1.5 rounded bg-brand hover:bg-brand-hover text-canvas font-semibold flex items-center gap-1.5"
+                  className="px-4 py-1.5 rounded-lg bg-[#f4f4f5] hover:bg-white text-[#0d0d0f] font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <div className="w-3 h-3 rounded-full border border-black border-t-transparent animate-spin"></div>
