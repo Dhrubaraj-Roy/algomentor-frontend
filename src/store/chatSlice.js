@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { logoutUser, sessionExpired } from "./authSlice";
 
-// Load cached conversations from localStorage if available
 const loadCachedConversations = () => {
   try {
     const raw = localStorage.getItem("dsa_chat_conversations");
@@ -10,7 +10,6 @@ const loadCachedConversations = () => {
   }
 };
 
-// Persist conversations to localStorage
 const persistConversations = (conversations) => {
   try {
     localStorage.setItem("dsa_chat_conversations", JSON.stringify(conversations));
@@ -25,9 +24,6 @@ const chatSlice = createSlice({
   name: "chat",
   initialState,
   reducers: {
-    /**
-     * Add a single message to a specific conversation channel (e.g. problemId or "global")
-     */
     addChatMessage: (state, action) => {
       const { channelId = "global", message } = action.payload;
       if (!state.conversations[channelId]) {
@@ -37,28 +33,40 @@ const chatSlice = createSlice({
       persistConversations(state.conversations);
     },
 
-    /**
-     * Set/replace entire message list for a specific channel
-     */
     setChatMessages: (state, action) => {
       const { channelId = "global", messages } = action.payload;
       state.conversations[channelId] = messages;
       persistConversations(state.conversations);
     },
 
-    /**
-     * Clear messages for a specific conversation channel
-     */
     clearChatConversation: (state, action) => {
       const { channelId = "global" } = action.payload;
       delete state.conversations[channelId];
       persistConversations(state.conversations);
     },
+
+    clearAllChatConversations: (state) => {
+      state.conversations = {};
+      try {
+        localStorage.removeItem("dsa_chat_conversations");
+      } catch (_) {}
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.conversations = {};
+      })
+      .addCase(logoutUser.rejected, (state) => {
+        state.conversations = {};
+      })
+      .addCase(sessionExpired, (state) => {
+        state.conversations = {};
+      });
   },
 });
 
-export const { addChatMessage, setChatMessages, clearChatConversation } =
+export const { addChatMessage, setChatMessages, clearChatConversation, clearAllChatConversations } =
   chatSlice.actions;
 
 export default chatSlice.reducer;
-

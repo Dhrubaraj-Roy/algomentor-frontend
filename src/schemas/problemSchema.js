@@ -19,10 +19,7 @@ export const createProblemSchema = z
       .min(3, "Title must be at least 3 characters")
       .max(200, "Title cannot exceed 200 characters"),
 
-    description: z
-      .string()
-      .trim()
-      .min(10, "Description must be at least 10 characters"),
+    description: z.string().trim().min(10, "Description must be at least 10 characters"),
 
     difficulty: z.enum(["easy", "medium", "hard"], {
       errorMap: () => ({ message: "Difficulty must be easy, medium, or hard" }),
@@ -30,9 +27,7 @@ export const createProblemSchema = z
 
     tags: z.string().optional().default(""),
 
-    visibleTestCases: z
-      .array(testCaseSchema)
-      .min(2, "At least 2 visible test cases are required"),
+    visibleTestCases: z.array(testCaseSchema).min(2, "At least 2 visible test cases are required"),
 
     hiddenTestCases: z
       .array(hiddenTestCaseSchema)
@@ -43,10 +38,7 @@ export const createProblemSchema = z
     cppRefCode: z.string().optional().default(""),
     cppStartCode: z.string().optional().default(""),
   })
-  .refine(
-    (data) => Boolean(data.pythonRefCode?.trim() || data.cppRefCode?.trim()),
-    {
-      message: "At least one reference solution (Python or C++) is required.",
-      path: ["pythonRefCode"],
-    }
-  );
+  .refine((data) => Boolean(data.pythonRefCode?.trim() || data.cppRefCode?.trim()), {
+    message: "At least one reference solution (Python or C++) is required.",
+    path: ["pythonRefCode"],
+  });

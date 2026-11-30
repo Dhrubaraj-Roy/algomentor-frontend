@@ -45,18 +45,18 @@ export default function ConfirmModal({
   // Variant styling
   const variantStyles = {
     danger: {
-      iconBg: "bg-rose-500/10 text-hard border-rose-500/20",
-      buttonBg: "bg-hard hover:bg-hard-hover text-white",
+      iconBg: "bg-hard/10 text-hard border-hard/20",
+      buttonBg: "bg-hard hover:bg-hard-hover text-heading",
       Icon: AlertTriangle,
     },
     warning: {
-      iconBg: "bg-amber-500/10 text-medium border-amber-500/20",
-      buttonBg: "bg-brand hover:bg-brand-hover text-canvas",
+      iconBg: "bg-panel-elevated text-primary border-border-subtle",
+      buttonBg: "bg-accent-ink hover:bg-accent-ink-hover text-on-accent",
       Icon: AlertCircle,
     },
     brand: {
       iconBg: "bg-brand/10 text-brand border-brand/20",
-      buttonBg: "bg-brand hover:bg-brand-hover text-canvas",
+      buttonBg: "bg-brand-active hover:bg-brand-hover text-heading",
       Icon: Check,
     },
   };
@@ -65,17 +65,20 @@ export default function ConfirmModal({
   const VariantIcon = currentVariant.Icon;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs transition-opacity animate-in fade-in duration-150"
-      onClick={() => !isLoading && onCancel()}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity animate-in fade-in duration-150">
+      <button
+        type="button"
+        aria-label="Close modal"
+        tabIndex={-1}
+        onClick={() => !isLoading && onCancel()}
+        className="fixed inset-0 bg-black/70 backdrop-blur-xs cursor-default"
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-desc"
-        className="w-full max-w-md bg-panel border border-border rounded-xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150 text-primary"
-        onClick={(e) => e.stopPropagation()}
+        className="relative z-10 w-full max-w-md bg-panel border border-border rounded-xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150 text-primary"
       >
         <div className="flex items-start gap-4">
           <div
@@ -87,14 +90,11 @@ export default function ConfirmModal({
           <div className="flex-1 min-w-0">
             <h3
               id="confirm-modal-title"
-              className="text-base font-bold text-white tracking-tight"
+              className="text-base font-bold text-heading tracking-tight"
             >
               {title}
             </h3>
-            <div
-              id="confirm-modal-desc"
-              className="text-xs text-gray-300 mt-1.5 leading-relaxed"
-            >
+            <div id="confirm-modal-desc" className="text-xs text-primary mt-1.5 leading-relaxed">
               {message}
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function ConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="text-gray-400 hover:text-white p-1 rounded-md hover:bg-panel-hover transition-colors -mr-1 -mt-1 cursor-pointer"
+            className="text-secondary hover:text-heading p-1 rounded-md hover:bg-panel-hover transition-colors -mr-1 -mt-1 cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
@@ -115,7 +115,7 @@ export default function ConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="px-4 py-2 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-panel-subtle hover:bg-panel-hover border border-border-subtle transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs font-medium text-primary hover:text-heading bg-panel-subtle hover:bg-panel-hover border border-border-subtle transition-colors cursor-pointer"
           >
             {cancelText}
           </button>
