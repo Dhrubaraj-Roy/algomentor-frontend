@@ -6,6 +6,7 @@ import Home from "./components/Home";
 import NotFound from "./components/NotFound";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Logo from "./components/Logo";
+import { Spinner } from "./components/ui";
 import { checkAuth, logoutUser } from "./store/authSlice";
 import { LogOut, Shield, Bot } from "lucide-react";
 
@@ -21,7 +22,7 @@ function RouteLoadingFallback() {
   return (
     <div className="min-h-[calc(100vh-52px)] bg-canvas flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-7 h-7 rounded-full border-2 border-brand border-t-transparent animate-spin"></div>
+        <Spinner size="lg" />
         <span className="text-xs text-gray-400">Loading view...</span>
       </div>
     </div>
@@ -102,7 +103,7 @@ export default function App() {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin"></div>
+          <Spinner size="xl" />
           <span className="text-xs text-gray-400">Loading AlgoMentor...</span>
           {isSlowBoot && (
             <span className="text-[11px] text-secondary max-w-xs">
@@ -277,7 +278,7 @@ export default function App() {
               <Suspense
                 fallback={
                   <div className="flex-1 flex flex-col items-center justify-center gap-2 bg-panel text-xs text-gray-400">
-                    <div className="w-5 h-5 rounded-full border-2 border-brand border-t-transparent animate-spin"></div>
+                    <Spinner size="md" />
                     <span>Loading tutor...</span>
                   </div>
                 }

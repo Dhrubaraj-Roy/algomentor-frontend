@@ -12,10 +12,11 @@ import {
 } from "../store/problemSlice";
 import { CheckCircle2, Circle, Search, Filter, RotateCcw, ChevronRight } from "lucide-react";
 import DifficultyBadge from "./DifficultyBadge";
+import { Spinner } from "./ui";
 
-export default function Home({ onSelectProblem }) {
+export default function Home() {
   const navigate = useNavigate();
-  const handleSelectProblem = onSelectProblem || ((id) => navigate(`/problem/${id}`));
+  const handleSelectProblem = (id) => navigate(`/problem/${id}`);
 
   const dispatch = useDispatch();
   const { isAuthenticated } = useSelector((state) => state.auth);
@@ -243,7 +244,7 @@ export default function Home({ onSelectProblem }) {
       <div className="bg-panel rounded-xl border border-border overflow-hidden">
         {isLoading ? (
           <div className="p-16 text-center flex flex-col items-center justify-center space-y-3">
-            <div className="w-7 h-7 rounded-full border-2 border-brand border-t-transparent animate-spin"></div>
+            <Spinner size="lg" />
             <p className="text-xs text-gray-400">Loading problems...</p>
           </div>
         ) : filteredProblems.length === 0 ? (

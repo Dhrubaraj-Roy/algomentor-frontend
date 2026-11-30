@@ -3,15 +3,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, Lock, Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { loginSchema } from "../schemas/authSchema";
 import { loginUser, clearError } from "../store/authSlice";
 import Logo from "./Logo";
+import { Alert, Button, Input } from "./ui";
 
-export default function Login({ onSwitchToSignup }) {
+export default function Login() {
   const navigate = useNavigate();
-  const handleSwitchToSignup = onSwitchToSignup || (() => navigate("/signup"));
-
   const dispatch = useDispatch();
   const { isLoading, error: reduxError } = useSelector((state) => state.auth);
   const [showPassword, setShowPassword] = useState(false);
@@ -44,9 +43,9 @@ export default function Login({ onSwitchToSignup }) {
         reset();
         navigate(result.payload?.user?.role === "admin" ? "/admin" : "/");
       } else {
-        const errorMsg =
-          result.payload || "Invalid credentials. Please verify your email and password.";
-        setServerError(errorMsg);
+        setServerError(
+          result.payload || "Invalid credentials. Please verify your email and password."
+        );
       }
     } catch (err) {
       setServerError(err.message || "Invalid credentials. Please verify your details.");
@@ -54,6 +53,13 @@ export default function Login({ onSwitchToSignup }) {
   };
 
   const displayError = serverError || reduxError;
+
+  const clearDisplayError = () => {
+    if (displayError) {
+      setServerError("");
+      dispatch(clearError());
+    }
+  };
 
   return (
     <div className="w-full max-w-sm mx-auto">
@@ -67,86 +73,34 @@ export default function Login({ onSwitchToSignup }) {
           </p>
         </div>
 
-        {/* Success Alert */}
-        {successMessage && (
-          <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-easy text-xs flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{successMessage}</span>
-          </div>
-        )}
+        {successMessage && <Alert variant="success">{successMessage}</Alert>}
+        {displayError && <Alert variant="error">{displayError}</Alert>}
 
-        {/* Error Alert */}
-        {displayError && (
-          <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/25 text-hard text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{displayError}</span>
-          </div>
-        )}
-
-        {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-xs" noValidate>
-          {/* Email */}
-          <div className="space-y-1">
-            <label className="text-gray-300 font-medium block" htmlFor="email">
-              Email
-            </label>
-            <div className="relative">
-              <Mail className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
-              <input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                autoComplete="email"
-                className={`w-full h-9 pl-9 pr-3 bg-panel-subtle border rounded-md text-white placeholder:text-gray-500 focus:outline-none transition-colors ${
-                  errors.email
-                    ? "border-rose-500 focus:border-rose-500"
-                    : "border-border focus:border-brand"
-                }`}
-                {...register("email", {
-                  onChange: () => {
-                    if (displayError) {
-                      setServerError("");
-                      dispatch(clearError());
-                    }
-                  },
-                })}
-              />
-            </div>
-            {errors.email && (
-              <span className="text-[11px] text-hard block">{errors.email.message}</span>
-            )}
-          </div>
+          <Input
+            id="email"
+            label="Email"
+            type="email"
+            placeholder="name@example.com"
+            autoComplete="email"
+            leftIcon={Mail}
+            error={errors.email?.message}
+            {...register("email", { onChange: clearDisplayError })}
+          />
 
-          {/* Password */}
-          <div className="space-y-1">
-            <label className="text-gray-300 font-medium block" htmlFor="password">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Password"
-                autoComplete="current-password"
-                className={`w-full h-9 pl-9 pr-9 bg-panel-subtle border rounded-md text-white placeholder:text-gray-500 focus:outline-none transition-colors ${
-                  errors.password
-                    ? "border-rose-500 focus:border-rose-500"
-                    : "border-border focus:border-brand"
-                }`}
-                {...register("password", {
-                  onChange: () => {
-                    if (displayError) {
-                      setServerError("");
-                      dispatch(clearError());
-                    }
-                  },
-                })}
-              />
+          <Input
+            id="password"
+            label="Password"
+            type={showPassword ? "text" : "password"}
+            placeholder="Password"
+            autoComplete="current-password"
+            leftIcon={Lock}
+            error={errors.password?.message}
+            rightElement={
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white cursor-pointer"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
@@ -155,30 +109,26 @@ export default function Login({ onSwitchToSignup }) {
                   <Eye className="w-3.5 h-3.5" />
                 )}
               </button>
-            </div>
-            {errors.password && (
-              <span className="text-[11px] text-hard block">{errors.password.message}</span>
-            )}
-          </div>
+            }
+            {...register("password", { onChange: clearDisplayError })}
+          />
 
-          <button
+          <Button
             type="submit"
-            disabled={isSubmitting || isLoading}
-            className="w-full h-9 mt-2 rounded-lg bg-[#f4f4f5] hover:bg-white text-[#0d0d0f] font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+            variant="primary"
+            size="md"
+            isLoading={isSubmitting || isLoading}
+            className="w-full mt-2"
           >
-            {isSubmitting || isLoading ? (
-              <div className="w-3.5 h-3.5 rounded-full border border-black border-t-transparent animate-spin"></div>
-            ) : null}
             <span>{isSubmitting || isLoading ? "Signing In..." : "Sign In"}</span>
-          </button>
+          </Button>
         </form>
 
-        {/* Switch Link */}
         <div className="text-center text-xs text-secondary pt-1">
           Don't have an account?{" "}
           <button
             type="button"
-            onClick={handleSwitchToSignup}
+            onClick={() => navigate("/signup")}
             className="text-brand hover:underline font-semibold cursor-pointer"
           >
             Sign up

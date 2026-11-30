@@ -9,6 +9,16 @@ import authReducer from "../../store/authSlice";
 import problemReducer from "../../store/problemSlice";
 import { api } from "../../lib/api";
 
+const mockNavigate = vi.fn();
+
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom");
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  };
+});
+
 vi.mock("../../lib/api", () => ({
   api: {
     get: vi.fn(),
@@ -48,17 +58,15 @@ const renderHome = ({ isAuthenticated = false, solvedProblems = [] } = {}) => {
     },
   });
 
-  const onSelectProblem = vi.fn();
-
   render(
     <Provider store={store}>
       <MemoryRouter>
-        <Home onSelectProblem={onSelectProblem} />
+        <Home />
       </MemoryRouter>
     </Provider>
   );
 
-  return { store, onSelectProblem };
+  return { store };
 };
 
 describe("Home problem filters", () => {
@@ -66,7 +74,7 @@ describe("Home problem filters", () => {
     vi.clearAllMocks();
   });
 
-  it("renders fetched problems and filters by search, difficulty, and tag", async () => {
+  it("renders fetched problems, filters by search/difficulty/tag, and navigates on click", async () => {
     const user = userEvent.setup();
     renderHome();
 
@@ -101,6 +109,10 @@ describe("Home problem filters", () => {
     expect(screen.getByText("No problems found")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Reset Filters" }));
     expect(screen.getByText("Two Sum")).toBeInTheDocument();
+
+    // Clicking problem navigates via React Router
+    await user.click(screen.getByText("Two Sum"));
+    expect(mockNavigate).toHaveBeenCalledWith("/problem/p1");
   });
 
   it("disables Solved filter when user is not authenticated", async () => {
