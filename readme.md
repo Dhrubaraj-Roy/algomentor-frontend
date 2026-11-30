@@ -1,13 +1,16 @@
 # AlgoMentor - Frontend
 
-[![AlgoMentor](https://img.shields.io/badge/AlgoMentor-FFA116?style=for-the-badge&logoColor=black)](https://github.com/Dhrubaraj-Roy/algomentor-frontend)
+[![AlgoMentor](https://img.shields.io/badge/AlgoMentor-3FB950?style=for-the-badge&logoColor=black)](https://github.com/Dhrubaraj-Roy/algomentor-frontend)
 [![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-764ABC?style=for-the-badge&logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Vite](https://img.shields.io/badge/Vite_8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![React Router](https://img.shields.io/badge/React_Router_7-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)](https://reactrouter.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![React Hook Form](https://img.shields.io/badge/React_Hook_Form-EC5990?style=for-the-badge&logo=reacthookform&logoColor=white)](https://react-hook-form.com/)
 [![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)](https://zod.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white)](https://eslint.org/)
+[![Prettier](https://img.shields.io/badge/Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=black)](https://prettier.io/)
 [![Axios](https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white)](https://axios-http.com/)
 [![Monaco Editor](https://img.shields.io/badge/Monaco_Editor-1E1E1E?style=for-the-badge&logo=visualstudiocode&logoColor=007ACC)](https://microsoft.github.io/monaco-editor/)
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)](https://cloudinary.com/)
@@ -265,6 +268,33 @@ I am documenting my progress with dates as I build each part of the frontend ste
      - Added `submitAbortRef` cleanup on unmount, problem change, or re-submission.
      - Updated the Test Result panel to show a spinner for `"Pending"`/`"Queued"` states and display `compileOutput` alongside `errorMessage`.
 
+### Milestone 16: Obsidian Design System, Cold-Start Resilience & Edge Proxy Hardening
+- Date: November 30, 2026
+- What I completed:
+  1. **Obsidian Theme & Semantic Design tokens (`src/index.css`, `index.html`)**:
+     - Standardized Tailwind CSS 4 `@theme` tokens with `--font-sans` (`Inter`), `--font-mono` (`Fira Code`), sub-`xs` typography scale (`--text-2xs`, `--text-caption`), obsidian surface hierarchy (`#0d0d0f` canvas, `#151518` panel), emerald brand (`#3fb950`), amber-gold Medium (`#e3b341`), and crimson Hard (`#f85149`), plus `algomentor-obsidian` Monaco Editor theme.
+     - Removed unused light-mode overrides and replaced hardcoded palette/raw hex classes across components.
+  2. **Shared Brand & Badge Components (`src/components/Logo.jsx`, `src/components/DifficultyBadge.jsx`, `src/components/TopicTag.jsx`)**:
+     - Built a custom geometric `Logo`, semantic `DifficultyBadge`, and deterministic `TopicTag` pills with consistent colors across `Home`, `ProblemDetail`, and `AdminPanel`.
+  3. **Backend Cold-Start Warm-Up & Edge Proxy Hardening (`src/lib/api.js`, `src/App.jsx`, `functions/api/[[path]].js`)**:
+     - Added single-flight `/health` warm-up polling (`65s` timeout) with a Sonner loading toast and automatic retry for `502`/`503`/`504` cold-start responses, plus a slow-boot hint in `App.jsx`.
+     - Hardened the Cloudflare Pages `/api/*` proxy (`functions/api/[[path]].js`) to strip edge/hop headers, normalize raw `502`–`504` HTML gateway errors into structured `BACKEND_UNAVAILABLE` JSON, and log upstream errors server-side while returning generic `UPSTREAM_PROXY_ERROR` `502` responses to clients.
+
+### Milestone 17: Testing, Linting, CI Gates, Modular Architecture & Reliability Fixes
+- Date: November 30, 2026
+- What I completed:
+  1. **Testing, Linting & CI Quality Gates (`eslint.config.js`, `.prettierrc`, `.github/workflows/ci.yml`)**:
+     - Configured ESLint v9 flat config (React Hooks, React Refresh, JSX Accessibility, Prettier compat) and Prettier formatting scripts (`lint`, `format`, `format:check`).
+     - Configured Vitest + React Testing Library (`jsdom`) with `7` test suites (`28` tests) covering Zod schemas, Redux slices (`authSlice`, `problemSlice`), `api` 401/proxy behavior, `Login`, and `Home` filtering/pagination.
+     - Upgraded `.github/workflows/ci.yml` to run `npm ci`, `npm run lint`, `npm test`, and `npm run build` on `push` and `pull_request` to `dev` and `main`.
+  2. **Modular Component Refactor & Shared UI Primitives (`src/components/ui/`, `src/components/problem/`, `src/components/admin/`)**:
+     - Extracted `Alert`, `Button`, `Input`, `Pagination`, and `Spinner` primitives under `src/components/ui/`.
+     - Split `ProblemDetail.jsx` into `ProblemDescription`, `ProblemEditorial`, `SubmissionHistory`, `CodeEditorPane`, and `TestRunnerPanel`, and lazy-loaded `ChatInterface` on tab activation.
+     - Split `AdminPanel.jsx` and `CreateProblem.jsx` into `AdminStatsCards`, `AdminProblemTable`, `AdminProblemModal`, `TestCaseFieldArray`, `CodeTemplatesSection`, and `JsonImportModal`, and removed legacy dual-mode navigation callback props in favor of React Router's `useNavigate()`.
+  3. **Auth, Pagination, Security & Bundle Optimization (`src/lib/storage.js`, `vite.config.js`)**:
+     - Added global `401` session-expiry handling in `api.js` + `App.jsx` and full `localStorage`/Redux cleanup on logout or expiry (`dsa_chat_conversations`, `code_*` drafts, `solvedProblems`).
+     - Added `key={location.pathname}` on `<ErrorBoundary>`, server-driven pagination (`limit: 20` + `<Pagination />`), unmount `clearTimeout` cleanups, `rel="noopener noreferrer"` on external links, stable list keys, and `manualChunks` vendor splitting (`vendor-react`, `vendor-monaco`, `vendor-markdown`, `vendor-katex`), cutting the `ProblemDetail` chunk to `29.4 KB`.
+
 ---
 
 ## What I Built So Far
@@ -298,8 +328,8 @@ Global state management handling all user authentication operations:
 ### 3. API Service Layer (`src/lib/api.js`)
 Centralized Axios instance pre-configured for backend communication:
 - **`withCredentials: true`**: Automatically sends and receives HTTP-only cookies (`token`) issued by the backend JWT authentication system.
-- **`baseURL`**: Points to `/api` (proxied by Vite to `http://localhost:3000` in development) or `VITE_API_URL` in production.
-- **Resilience**: 10-second request timeout, `AbortSignal` cancellation support, normalized `userMessage` error formatting, plus `fetchSubmissionStatusApi` and `waitForSubmissionResultApi` (SSE stream with automatic polling fallback).
+- **`baseURL`**: Points to `/api` (proxied by Vite in development and Cloudflare Pages Functions in production) or `VITE_API_URL`.
+- **Resilience & Security**: `65s` cold-start timeout with single-flight `/health` warm-up and automatic retry for `502`/`503`/`504` responses, global `401` session-expiry callback (`setUnauthorizedHandler`), `AbortSignal` cancellation support, normalized `userMessage` formatting, plus `fetchSubmissionStatusApi` and `waitForSubmissionResultApi` (SSE stream with automatic polling fallback).
 
 ### 4. Signup Component (`src/components/Signup.jsx`)
 A clean, minimal, production-grade signup card built with daisyUI, React Hook Form, and Redux:
@@ -442,40 +472,77 @@ In-depth video explanation embedded seamlessly within the problem interface:
 
 ```
 Algo Mentor frontend/
+├── .github/workflows/
+│   └── ci.yml                       # GitHub Actions CI gate (lint, test, build on push & PR)
+├── functions/api/
+│   └── [[path]].js                  # Cloudflare Pages same-origin proxy & 502 error sanitizer
 ├── src/
 │   ├── components/
-│   │   ├── AdminPanel.jsx        # Admin dashboard for problem management & catalog stats
-│   │   ├── ChatInterface.jsx     # DSA Teacher chat interface with auto-scroll & context sync
-│   │   ├── ConfirmModal.jsx      # Reusable confirmation dialog replacing native confirm()
-│   │   ├── CreateProblem.jsx     # Dedicated /problem/create form (react-hook-form + Zod)
-│   │   ├── ErrorBoundary.jsx     # React error boundary for graceful crash recovery
-│   │   ├── FormattedMessage.jsx  # Markdown parser with one-click code/quote copy buttons
-│   │   ├── Home.jsx              # Homepage with 3 filters, stats, and problem table
-│   │   ├── Login.jsx             # Login form component with validation & Redux dispatch
-│   │   ├── NotFound.jsx          # 404 fallback page for unmatched routes
-│   │   ├── ProblemDetail.jsx     # Monaco Editor split workspace with SSE async submission flow
-│   │   ├── Signup.jsx            # 3-input signup form component with auto-redirect
-│   │   └── VideoUploadModal.jsx  # 4-step direct Cloudinary video upload modal (100MB limit)
+│   │   ├── admin/
+│   │   │   ├── AdminProblemModal.jsx    # Edit/create problem modal for AdminPanel
+│   │   │   ├── AdminProblemTable.jsx    # Searchable, paginated admin problems table
+│   │   │   ├── AdminStatsCards.jsx      # Summary breakdown cards (Total, Easy, Medium, Hard)
+│   │   │   ├── CodeTemplatesSection.jsx # Tabbed Python/C++ reference & starter code editor
+│   │   │   ├── JsonImportModal.jsx      # JSON import dialog for CreateProblem
+│   │   │   └── TestCaseFieldArray.jsx   # Reusable visible/hidden test case field array
+│   │   ├── problem/
+│   │   │   ├── CodeEditorPane.jsx       # Monaco Editor pane with obsidian theme & language switcher
+│   │   │   ├── ProblemDescription.jsx   # Markdown/KaTeX problem statement & examples
+│   │   │   ├── ProblemEditorial.jsx     # Video walkthrough player & algorithmic notes
+│   │   │   ├── SubmissionHistory.jsx    # Authenticated problem submission history table
+│   │   │   └── TestRunnerPanel.jsx      # Bottom Testcase & Test Result drawer
+│   │   ├── ui/
+│   │   │   ├── Alert.jsx                # Shared inline error & success alert banner
+│   │   │   ├── Button.jsx               # Shared button primitive with loading spinner
+│   │   │   ├── Input.jsx                # Labeled form input with icon & validation error
+│   │   │   ├── Pagination.jsx           # Shared pagination controls
+│   │   │   ├── Spinner.jsx              # Configurable loading spinner primitive
+│   │   │   └── index.js                 # Barrel exports for UI primitives
+│   │   ├── __tests__/                   # Component flow tests (Login, Home filters/pagination)
+│   │   ├── AdminPanel.jsx               # Admin dashboard orchestrator & modals
+│   │   ├── ChatInterface.jsx            # DSA Tutor chat interface with auto-scroll & context sync
+│   │   ├── ConfirmModal.jsx             # Accessible confirmation dialog replacing native confirm()
+│   │   ├── CreateProblem.jsx            # /problem/create form (react-hook-form + Zod)
+│   │   ├── DifficultyBadge.jsx          # Semantic difficulty pill badge
+│   │   ├── ErrorBoundary.jsx            # Route-resetting React error boundary
+│   │   ├── FormattedMessage.jsx         # Markdown parser with one-click code/quote copy buttons
+│   │   ├── Home.jsx                     # Homepage with filters, stats, pagination & problem table
+│   │   ├── Login.jsx                    # Login form component with Zod validation
+│   │   ├── Logo.jsx                     # Custom geometric AlgoMentor SVG emblem
+│   │   ├── NotFound.jsx                 # 404 fallback page for unmatched routes
+│   │   ├── ProblemDetail.jsx            # Split IDE workspace with lazy ChatInterface & SSE runner
+│   │   ├── Signup.jsx                   # 3-input signup form component with auto-redirect
+│   │   ├── TopicTag.jsx                 # Deterministic colored topic tag pill
+│   │   └── VideoUploadModal.jsx         # 4-step direct Cloudinary video upload modal (100MB limit)
 │   ├── lib/
-│   │   ├── api.js                # Axios client, SSE/polling submission helper & AbortSignal support
-│   │   └── clipboard.js          # Cross-browser clipboard copy utility with fallback
+│   │   ├── __tests__/                   # API 401 interceptor & Cloudflare proxy tests
+│   │   ├── api.js                       # Axios client, cold-start warm-up, 401 handler & SSE helper
+│   │   ├── clipboard.js                 # Cross-browser clipboard copy utility with fallback
+│   │   └── storage.js                   # Logout/session-expiry localStorage cleanup utility
 │   ├── schemas/
-│   │   ├── authSchema.js         # Zod validation schemas for signup & login
-│   │   └── problemSchema.js      # Zod validation schema for problem creation & test cases
+│   │   ├── __tests__/                   # Zod validation schema tests
+│   │   ├── authSchema.js                # Zod validation schemas for signup & login
+│   │   └── problemSchema.js             # Zod validation schema for problem creation & test cases
 │   ├── store/
-│   │   ├── authSlice.js          # Redux slice with Axios thunks (register, login, check, logout)
-│   │   ├── chatSlice.js          # Redux slice for persistent AI chat conversations
-│   │   ├── problemSlice.js       # Redux slice with problem fetching, admin actions & filters
-│   │   └── index.js              # Redux store configuration combining all reducers
-│   ├── App.jsx                   # React Router shell, lazy routes, role guards & floating tutor
-│   ├── index.css                 # Tailwind CSS 4 & semantic @theme color tokens
-│   └── main.jsx                  # React DOM mounting entrypoint with ErrorBoundary, Redux & Router
-├── .env.example                  # Example environment variable file
-├── .gitignore                    # Production git ignore configuration
-├── index.html                    # HTML entrypoint with dark theme & SVG favicon
-├── package.json                  # Dependencies and build scripts
-├── readme.md                     # Project documentation and progress log
-└── vite.config.js                # Vite configuration with /api backend proxy
+│   │   ├── __tests__/                   # Redux slice & thunk tests (authSlice, problemSlice)
+│   │   ├── authSlice.js                 # Redux auth state, thunks & sessionExpired action
+│   │   ├── chatSlice.js                 # Redux persistent AI chat state (cleared on logout)
+│   │   ├── problemSlice.js              # Redux problem catalog, pagination, filters & CRUD thunks
+│   │   └── index.js                     # Redux store configuration combining all reducers
+│   ├── test/
+│   │   └── setup.js                     # Vitest & @testing-library/jest-dom setup
+│   ├── App.jsx                          # React Router shell, guards, ErrorBoundary & global 401 hook
+│   ├── index.css                        # Tailwind CSS 4 @theme design tokens, fonts & base styles
+│   └── main.jsx                         # React DOM mounting entrypoint with Redux & BrowserRouter
+├── .env.example                         # Example environment variable file
+├── .gitignore                           # Production git ignore configuration
+├── .prettierignore                      # Prettier ignore rules
+├── .prettierrc                          # Prettier formatting configuration
+├── eslint.config.js                     # ESLint v9 flat config (React Hooks, a11y, Prettier)
+├── index.html                           # HTML entrypoint with Inter/Fira Code fonts & SVG favicon
+├── package.json                         # Dependencies, lint, test, format & build scripts
+├── readme.md                            # Project documentation and progress log
+└── vite.config.js                       # Vite + Vitest config, /api proxy & manualChunks splitting
 ```
 
 ---
@@ -529,12 +596,19 @@ npm run dev
 ```
 The application will be running at `http://localhost:5173`. Ensure your backend server is also running on `http://localhost:3000`.
 
-### 3. Build for Production
+### 3. Run Quality Checks (Lint, Format & Tests)
+```bash
+npm run lint
+npm test
+npm run format:check
+```
+
+### 4. Build for Production
 ```bash
 npm run build
 ```
 
-### 4. Preview Production Build
+### 5. Preview Production Build
 ```bash
 npm run preview
 ```
