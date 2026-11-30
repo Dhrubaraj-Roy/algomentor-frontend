@@ -20,12 +20,7 @@ import {
 // Maximum video file size allowed: 100 MB
 const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
 
-export default function VideoUploadModal({
-  problem,
-  isOpen,
-  onClose,
-  onVideoUpdated,
-}) {
+export default function VideoUploadModal({ problem, isOpen, onClose, onVideoUpdated }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileError, setFileError] = useState(null);
   const [existingVideo, setExistingVideo] = useState(null);
@@ -45,13 +40,6 @@ export default function VideoUploadModal({
 
   const fileInputRef = useRef(null);
 
-  useEffect(() => {
-    if (isOpen && problem?._id) {
-      loadExistingVideo(problem._id);
-      resetUploadState();
-    }
-  }, [isOpen, problem?._id]);
-
   const resetUploadState = () => {
     setSelectedFile(null);
     setFileError(null);
@@ -67,17 +55,36 @@ export default function VideoUploadModal({
     }
   };
 
-  const loadExistingVideo = async (problemId) => {
-    setIsLoadingExisting(true);
-    try {
-      const data = await fetchVideoByProblemId(problemId);
-      setExistingVideo(data?.video || null);
-    } catch (err) {
-      setExistingVideo(null);
-    } finally {
-      setIsLoadingExisting(false);
-    }
-  };
+  useEffect(() => {
+    if (!isOpen || !problem?._id) return;
+    let cancelled = false;
+
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      resetUploadState();
+      setIsLoadingExisting(true);
+      fetchVideoByProblemId(problem._id)
+        .then((data) => {
+          if (!cancelled) {
+            setExistingVideo(data?.video || null);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setExistingVideo(null);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setIsLoadingExisting(false);
+          }
+        });
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, problem?._id]);
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -148,23 +155,17 @@ export default function VideoUploadModal({
       setUploadStep(3);
       setStatusMessage("Uploading video directly to Cloudinary...");
 
-      const cloudinaryResponse = await axios.post(
-        signatureData.uploadUrl,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-          onUploadProgress: (progressEvent) => {
-            if (progressEvent.total) {
-              const percent = Math.round(
-                (progressEvent.loaded * 100) / progressEvent.total
-              );
-              setUploadProgress(percent);
-            }
-          },
-        }
-      );
+      const cloudinaryResponse = await axios.post(signatureData.uploadUrl, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+        onUploadProgress: (progressEvent) => {
+          if (progressEvent.total) {
+            const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            setUploadProgress(percent);
+          }
+        },
+      });
 
       const uploadedData = cloudinaryResponse.data;
       if (!uploadedData?.secure_url && !uploadedData?.url) {
@@ -226,9 +227,7 @@ export default function VideoUploadModal({
       }
     } catch (err) {
       console.error("Video delete error:", err);
-      setErrorMessage(
-        err.response?.data?.message || err.message || "Failed to delete video."
-      );
+      setErrorMessage(err.response?.data?.message || err.message || "Failed to delete video.");
     } finally {
       setIsDeleting(false);
     }
@@ -246,10 +245,8 @@ export default function VideoUploadModal({
               <Video className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-semibold text-white text-sm">
-                Solution Video
-              </div>
-              <p className="text-[11px] text-gray-400 truncate max-w-md">
+              <div className="font-semibold text-heading text-sm">Solution Video</div>
+              <p className="text-caption text-secondary truncate max-w-md">
                 {problem?.title || "Problem Solution"}
               </p>
             </div>
@@ -258,7 +255,7 @@ export default function VideoUploadModal({
             type="button"
             onClick={onClose}
             disabled={isUploading || isDeleting}
-            className="text-gray-400 hover:text-white"
+            className="text-secondary hover:text-heading"
           >
             <X className="w-4 h-4" />
           </button>
@@ -267,32 +264,30 @@ export default function VideoUploadModal({
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-4">
           {successMessage && (
-            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-easy flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-easy/10 border border-easy/25 text-easy flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMessage}</span>
             </div>
           )}
 
           {errorMessage && (
-            <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/25 text-hard flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-hard/10 border border-hard/25 text-hard flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {isLoadingExisting ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-2 text-gray-400">
+            <div className="py-12 flex flex-col items-center justify-center gap-2 text-secondary">
               <div className="w-6 h-6 rounded-full border-2 border-brand border-t-transparent animate-spin"></div>
               <p>Checking existing video...</p>
             </div>
           ) : existingVideo ? (
             /* Existing Video View */
             <div className="space-y-4">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="font-medium text-easy">
-                  Active Solution Video
-                </span>
-                <span className="text-gray-400">
+              <div className="flex items-center justify-between text-caption">
+                <span className="font-medium text-easy">Active Solution Video</span>
+                <span className="text-secondary">
                   Uploaded: {new Date(existingVideo.createdAt).toLocaleDateString()}
                 </span>
               </div>
@@ -306,6 +301,7 @@ export default function VideoUploadModal({
                   className="w-full h-full object-contain"
                   preload="metadata"
                 >
+                  <track kind="captions" />
                   Your browser does not support HTML5 video.
                 </video>
               </div>
@@ -313,31 +309,31 @@ export default function VideoUploadModal({
               {/* Video Details */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 <div className="bg-panel-subtle p-2.5 rounded border border-border">
-                  <span className="text-[10px] text-gray-400 block">Duration</span>
-                  <span className="font-semibold text-white mt-0.5 block">
+                  <span className="text-2xs text-secondary block">Duration</span>
+                  <span className="font-semibold text-heading mt-0.5 block">
                     {existingVideo.duration ? `${Math.round(existingVideo.duration)}s` : "--"}
                   </span>
                 </div>
                 <div className="bg-panel-subtle p-2.5 rounded border border-border">
-                  <span className="text-[10px] text-gray-400 block">Format</span>
-                  <span className="font-semibold text-white uppercase mt-0.5 block">
+                  <span className="text-2xs text-secondary block">Format</span>
+                  <span className="font-semibold text-heading uppercase mt-0.5 block">
                     {existingVideo.format || "mp4"}
                   </span>
                 </div>
                 <div className="bg-panel-subtle p-2.5 rounded border border-border">
-                  <span className="text-[10px] text-gray-400 block">Size</span>
-                  <span className="font-semibold text-white mt-0.5 block">
+                  <span className="text-2xs text-secondary block">Size</span>
+                  <span className="font-semibold text-heading mt-0.5 block">
                     {existingVideo.bytes
                       ? `${(existingVideo.bytes / (1024 * 1024)).toFixed(1)} MB`
                       : "--"}
                   </span>
                 </div>
                 <div className="bg-panel-subtle p-2.5 rounded border border-border">
-                  <span className="text-[10px] text-gray-400 block">Direct Link</span>
+                  <span className="text-2xs text-secondary block">Direct Link</span>
                   <a
                     href={existingVideo.videoUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="text-brand hover:underline font-semibold flex items-center gap-1 mt-0.5 truncate"
                   >
                     Open <ExternalLink className="w-3 h-3" />
@@ -347,7 +343,7 @@ export default function VideoUploadModal({
 
               {/* Delete / Replace Action */}
               <div className="pt-3 border-t border-border flex items-center justify-between">
-                <p className="text-[11px] text-gray-400">
+                <p className="text-caption text-secondary">
                   Delete current video to upload a replacement.
                 </p>
                 {showDeleteConfirm ? (
@@ -356,7 +352,7 @@ export default function VideoUploadModal({
                       type="button"
                       onClick={() => setShowDeleteConfirm(false)}
                       disabled={isDeleting}
-                      className="px-2.5 py-1 rounded border border-border text-gray-300 hover:bg-panel-hover"
+                      className="px-2.5 py-1 rounded border border-border text-primary hover:bg-panel-hover"
                     >
                       Cancel
                     </button>
@@ -364,7 +360,7 @@ export default function VideoUploadModal({
                       type="button"
                       onClick={handleDeleteVideo}
                       disabled={isDeleting}
-                      className="px-3 py-1 rounded bg-rose-500/10 border border-rose-500/30 text-hard font-semibold hover:bg-rose-500/20"
+                      className="px-3 py-1 rounded bg-hard/10 border border-hard/30 text-hard font-semibold hover:bg-hard/20"
                     >
                       {isDeleting ? "Deleting..." : "Confirm Delete"}
                     </button>
@@ -373,7 +369,7 @@ export default function VideoUploadModal({
                   <button
                     type="button"
                     onClick={() => setShowDeleteConfirm(true)}
-                    className="px-2.5 py-1 rounded border border-rose-500/30 text-hard hover:bg-rose-500/10 flex items-center gap-1"
+                    className="px-2.5 py-1 rounded border border-hard/30 text-hard hover:bg-hard/10 flex items-center gap-1"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete Video</span>
@@ -385,9 +381,17 @@ export default function VideoUploadModal({
             /* Upload New Video Form */
             <div className="space-y-4">
               <div
+                role="button"
+                tabIndex={0}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleDrop}
                 onClick={() => !isUploading && fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if ((e.key === "Enter" || e.key === " ") && !isUploading) {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
                 className={`border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer ${
                   selectedFile
                     ? "border-brand bg-brand/5"
@@ -404,10 +408,12 @@ export default function VideoUploadModal({
                 <div className="w-12 h-12 rounded-lg bg-panel-subtle text-brand mx-auto flex items-center justify-center mb-2.5 border border-border">
                   <UploadCloud className="w-6 h-6" />
                 </div>
-                <div className="font-semibold text-xs text-white mb-1">
-                  {selectedFile ? "Replace Selected Video File" : "Choose a video file or drag and drop"}
+                <div className="font-semibold text-xs text-heading mb-1">
+                  {selectedFile
+                    ? "Replace Selected Video File"
+                    : "Choose a video file or drag and drop"}
                 </div>
-                <p className="text-[11px] text-gray-400">
+                <p className="text-caption text-secondary">
                   MP4, WebM, MOV, or MKV (Maximum file size: <strong>100 MB</strong>)
                 </p>
               </div>
@@ -415,10 +421,10 @@ export default function VideoUploadModal({
               {selectedFile && (
                 <div className="p-3 bg-panel-subtle rounded-lg border border-border flex items-center justify-between">
                   <div className="overflow-hidden">
-                    <p className="font-semibold text-white truncate text-xs">
+                    <p className="font-semibold text-heading truncate text-xs">
                       {selectedFile.name}
                     </p>
-                    <p className="text-[11px] text-gray-400">
+                    <p className="text-caption text-secondary">
                       {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
                     </p>
                   </div>
@@ -438,7 +444,7 @@ export default function VideoUploadModal({
               )}
 
               {fileError && (
-                <div className="p-2.5 rounded bg-amber-500/10 border border-amber-500/25 text-medium flex items-center gap-1.5">
+                <div className="p-2.5 rounded-lg bg-hard/10 border border-hard/25 text-hard flex items-center gap-1.5">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{fileError}</span>
                 </div>
@@ -447,9 +453,7 @@ export default function VideoUploadModal({
               {isUploading && (
                 <div className="space-y-2 p-3 bg-panel-subtle rounded-lg border border-border">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-white">
-                      {statusMessage}
-                    </span>
+                    <span className="text-heading">{statusMessage}</span>
                     <span className="text-brand font-semibold">
                       {uploadStep === 3 ? `${uploadProgress}%` : "Processing"}
                     </span>
@@ -471,15 +475,13 @@ export default function VideoUploadModal({
 
         {/* Footer */}
         <div className="p-3.5 border-t border-border flex items-center justify-between bg-panel-header">
-          <span className="text-[11px] text-gray-500">
-            Maximum file size: 100 MB
-          </span>
+          <span className="text-caption text-muted">Maximum file size: 100 MB</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
               disabled={isUploading || isDeleting}
-              className="px-3 py-1.5 rounded border border-border bg-panel-subtle hover:bg-panel-hover text-gray-300"
+              className="px-3 py-1.5 rounded border border-border bg-panel-subtle hover:bg-panel-hover text-primary"
             >
               Close
             </button>
@@ -488,7 +490,7 @@ export default function VideoUploadModal({
                 type="button"
                 onClick={handleUploadVideo}
                 disabled={!selectedFile || isUploading}
-                className="px-3.5 py-1.5 rounded bg-brand hover:bg-brand-hover text-canvas font-semibold transition-colors disabled:opacity-40"
+                className="px-3.5 py-1.5 rounded-lg bg-accent-ink hover:bg-accent-ink-hover text-on-accent font-semibold transition-colors disabled:opacity-40 cursor-pointer"
               >
                 Upload Video
               </button>

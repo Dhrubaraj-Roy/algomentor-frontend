@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { api } from "../lib/api";
+import { clearUserSessionStorage } from "../lib/storage";
 
 /**
  * 1. Register User Thunk (POST /register)
@@ -11,16 +12,12 @@ export const registerUser = createAsyncThunk(
       const response = await api.post("/register", {
         firstName: userData.firstName,
         emailId: userData.email,
-        email: userData.email,
         password: userData.password,
       });
       return response.data;
     } catch (err) {
       const message =
-        err.userMessage ||
-        err.response?.data?.message ||
-        err.message ||
-        "Registration failed";
+        err.userMessage || err.response?.data?.message || err.message || "Registration failed";
       return rejectWithValue(message);
     }
   }
@@ -40,10 +37,7 @@ export const loginUser = createAsyncThunk(
       return response.data;
     } catch (err) {
       const message =
-        err.userMessage ||
-        err.response?.data?.message ||
-        err.message ||
-        "Invalid credentials";
+        err.userMessage || err.response?.data?.message || err.message || "Invalid credentials";
       return rejectWithValue(message);
     }
   }
@@ -52,58 +46,56 @@ export const loginUser = createAsyncThunk(
 /**
  * 3. Check Authentication Thunk (GET /check)
  */
-export const checkAuth = createAsyncThunk(
-  "auth/checkAuth",
-  async (_, { rejectWithValue }) => {
-    try {
-      const response = await api.get("/check");
-      return response.data;
-    } catch (err) {
-      const message =
-        err.userMessage ||
-        err.response?.data?.message ||
-        err.message ||
-        "Not authenticated";
-      return rejectWithValue(message);
-    }
+export const checkAuth = createAsyncThunk("auth/checkAuth", async (_, { rejectWithValue }) => {
+  try {
+    const response = await api.get("/check");
+    return response.data;
+  } catch (err) {
+    const message =
+      err.userMessage || err.response?.data?.message || err.message || "Not authenticated";
+    return rejectWithValue(message);
   }
-);
+});
 
 /**
  * 4. Logout User Thunk (POST /logout)
  */
-export const logoutUser = createAsyncThunk(
-  "auth/logoutUser",
-  async (_, { rejectWithValue }) => {
-    try {
-      const response = await api.post("/logout");
-      return response.data;
-    } catch (err) {
-      const message =
-        err.userMessage ||
-        err.response?.data?.message ||
-        err.message ||
-        "Logout failed";
-      return rejectWithValue(message);
-    }
+export const logoutUser = createAsyncThunk("auth/logoutUser", async (_, { rejectWithValue }) => {
+  try {
+    const response = await api.post("/logout");
+    return response.data;
+  } catch (err) {
+    const message =
+      err.userMessage || err.response?.data?.message || err.message || "Logout failed";
+    return rejectWithValue(message);
   }
-);
+});
 
-// Initial State
 const initialState = {
   user: null,
   isAuthenticated: false,
   isCheckingAuth: true, // true on initial app load while verifying existing cookie session
-  isLoading: false,     // true only while submitting login / signup
+  isLoading: false, // true only while submitting login / signup
   error: null,
 };
 
-// Auth Slice
+const clearAuthState = (state) => {
+  state.isLoading = false;
+  state.isCheckingAuth = false;
+  state.user = null;
+  state.isAuthenticated = false;
+  clearUserSessionStorage();
+};
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
     clearError: (state) => {
+      state.error = null;
+    },
+    sessionExpired: (state) => {
+      clearAuthState(state);
       state.error = null;
     },
   },
@@ -172,20 +164,15 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(logoutUser.fulfilled, (state) => {
-        state.isLoading = false;
-        state.user = null;
-        state.isAuthenticated = false;
+        clearAuthState(state);
         state.error = null;
       })
       .addCase(logoutUser.rejected, (state, action) => {
-        state.isLoading = false;
-        state.user = null;
-        state.isAuthenticated = false;
+        clearAuthState(state);
         state.error = action.payload;
       });
   },
 });
 
-export const { clearError } = authSlice.actions;
+export const { clearError, sessionExpired } = authSlice.actions;
 export default authSlice.reducer;
-

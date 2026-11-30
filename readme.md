@@ -1,13 +1,16 @@
 # AlgoMentor - Frontend
 
-[![AlgoMentor](https://img.shields.io/badge/AlgoMentor-FFA116?style=for-the-badge&logoColor=black)](https://github.com/Dhrubaraj-Roy/algomentor-frontend)
+[![AlgoMentor](https://img.shields.io/badge/AlgoMentor-3FB950?style=for-the-badge&logoColor=black)](https://github.com/Dhrubaraj-Roy/algomentor-frontend)
 [![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-764ABC?style=for-the-badge&logo=redux&logoColor=white)](https://redux-toolkit.js.org/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Vite](https://img.shields.io/badge/Vite_8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![React Router](https://img.shields.io/badge/React_Router_7-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)](https://reactrouter.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![React Hook Form](https://img.shields.io/badge/React_Hook_Form-EC5990?style=for-the-badge&logo=reacthookform&logoColor=white)](https://react-hook-form.com/)
 [![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)](https://zod.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white)](https://eslint.org/)
+[![Prettier](https://img.shields.io/badge/Prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=black)](https://prettier.io/)
 [![Axios](https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white)](https://axios-http.com/)
 [![Monaco Editor](https://img.shields.io/badge/Monaco_Editor-1E1E1E?style=for-the-badge&logo=visualstudiocode&logoColor=007ACC)](https://microsoft.github.io/monaco-editor/)
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)](https://cloudinary.com/)
@@ -265,6 +268,33 @@ I am documenting my progress with dates as I build each part of the frontend ste
      - Added `submitAbortRef` cleanup on unmount, problem change, or re-submission.
      - Updated the Test Result panel to show a spinner for `"Pending"`/`"Queued"` states and display `compileOutput` alongside `errorMessage`.
 
+### Milestone 16: Obsidian Design System, Cold-Start Resilience & Edge Proxy Hardening
+- Date: November 30, 2026
+- What I completed:
+  1. **Obsidian Theme & Semantic Design tokens (`src/index.css`, `index.html`)**:
+     - Standardized Tailwind CSS 4 `@theme` tokens with `--font-sans` (`Inter`), `--font-mono` (`Fira Code`), sub-`xs` typography scale (`--text-2xs`, `--text-caption`), obsidian surface hierarchy (`#0d0d0f` canvas, `#151518` panel), emerald brand (`#3fb950`), amber-gold Medium (`#e3b341`), and crimson Hard (`#f85149`), plus `algomentor-obsidian` Monaco Editor theme.
+     - Removed unused light-mode overrides and replaced hardcoded palette/raw hex classes across components.
+  2. **Shared Brand & Badge Components (`src/components/Logo.jsx`, `src/components/DifficultyBadge.jsx`, `src/components/TopicTag.jsx`)**:
+     - Built a custom geometric `Logo`, semantic `DifficultyBadge`, and deterministic `TopicTag` pills with consistent colors across `Home`, `ProblemDetail`, and `AdminPanel`.
+  3. **Backend Cold-Start Warm-Up & Edge Proxy Hardening (`src/lib/api.js`, `src/App.jsx`, `functions/api/[[path]].js`)**:
+     - Added single-flight `/health` warm-up polling (`65s` timeout) with a Sonner loading toast and automatic retry for `502`/`503`/`504` cold-start responses, plus a slow-boot hint in `App.jsx`.
+     - Hardened the Cloudflare Pages `/api/*` proxy (`functions/api/[[path]].js`) to strip edge/hop headers, normalize raw `502`–`504` HTML gateway errors into structured `BACKEND_UNAVAILABLE` JSON, and log upstream errors server-side while returning generic `UPSTREAM_PROXY_ERROR` `502` responses to clients.
+
+### Milestone 17: Testing, Linting, CI Gates, Modular Architecture & Reliability Fixes
+- Date: November 30, 2026
+- What I completed:
+  1. **Testing, Linting & CI Quality Gates (`eslint.config.js`, `.prettierrc`, `.github/workflows/ci.yml`)**:
+     - Configured ESLint v9 flat config (React Hooks, React Refresh, JSX Accessibility, Prettier compat) and Prettier formatting scripts (`lint`, `format`, `format:check`).
+     - Configured Vitest + React Testing Library (`jsdom`) with `7` test suites (`28` tests) covering Zod schemas, Redux slices (`authSlice`, `problemSlice`), `api` 401/proxy behavior, `Login`, and `Home` filtering/pagination.
+     - Upgraded `.github/workflows/ci.yml` to run `npm ci`, `npm run lint`, `npm test`, and `npm run build` on `push` and `pull_request` to `dev` and `main`.
+  2. **Modular Component Refactor & Shared UI Primitives (`src/components/ui/`, `src/components/problem/`, `src/components/admin/`)**:
+     - Extracted `Alert`, `Button`, `Input`, `Pagination`, and `Spinner` primitives under `src/components/ui/`.
+     - Split `ProblemDetail.jsx` into `ProblemDescription`, `ProblemEditorial`, `SubmissionHistory`, `CodeEditorPane`, and `TestRunnerPanel`, and lazy-loaded `ChatInterface` on tab activation.
+     - Split `AdminPanel.jsx` and `CreateProblem.jsx` into `AdminStatsCards`, `AdminProblemTable`, `AdminProblemModal`, `TestCaseFieldArray`, `CodeTemplatesSection`, and `JsonImportModal`, and removed legacy dual-mode navigation callback props in favor of React Router's `useNavigate()`.
+  3. **Auth, Pagination, Security & Bundle Optimization (`src/lib/storage.js`, `vite.config.js`)**:
+     - Added global `401` session-expiry handling in `api.js` + `App.jsx` and full `localStorage`/Redux cleanup on logout or expiry (`dsa_chat_conversations`, `code_*` drafts, `solvedProblems`).
+     - Added `key={location.pathname}` on `<ErrorBoundary>`, server-driven pagination (`limit: 20` + `<Pagination />`), unmount `clearTimeout` cleanups, `rel="noopener noreferrer"` on external links, stable list keys, and `manualChunks` vendor splitting (`vendor-react`, `vendor-monaco`, `vendor-markdown`, `vendor-katex`), cutting the `ProblemDetail` chunk to `29.4 KB`.
+
 ---
 
 ## What I Built So Far
@@ -298,127 +328,116 @@ Global state management handling all user authentication operations:
 ### 3. API Service Layer (`src/lib/api.js`)
 Centralized Axios instance pre-configured for backend communication:
 - **`withCredentials: true`**: Automatically sends and receives HTTP-only cookies (`token`) issued by the backend JWT authentication system.
-- **`baseURL`**: Points to `/api` (proxied by Vite to `http://localhost:3000` in development) or `VITE_API_URL` in production.
-- **Resilience**: 10-second request timeout, `AbortSignal` cancellation support, normalized `userMessage` error formatting, plus `fetchSubmissionStatusApi` and `waitForSubmissionResultApi` (SSE stream with automatic polling fallback).
+- **`baseURL`**: Points to `/api` (proxied by Vite in development and Cloudflare Pages Functions in production) or `VITE_API_URL`.
+- **Resilience & Security**: `65s` cold-start timeout with single-flight `/health` warm-up and automatic retry for `502`/`503`/`504` responses, global `401` session-expiry callback (`setUnauthorizedHandler`), `AbortSignal` cancellation support, normalized `userMessage` formatting, plus `fetchSubmissionStatusApi` and `waitForSubmissionResultApi` (SSE stream with automatic polling fallback).
 
 ### 4. Signup Component (`src/components/Signup.jsx`)
-A clean, minimal, production-grade signup card built with daisyUI, React Hook Form, and Redux:
+A clean, minimal, production-grade signup card built with shared UI primitives (`Input`, `Button`, `Alert`), React Hook Form, and Redux:
 - Strictly contains three inputs:
-  1. **First Name**: Input with User icon.
-  2. **Email Address**: Input with Mail icon.
-  3. **Password**: Input with Lock icon and Show/Hide toggle.
+  1. **First Name**: `Input` with `User` icon.
+  2. **Email Address**: `Input` with `Mail` icon.
+  3. **Password**: `Input` with `Lock` icon and Show/Hide toggle.
 - Uses `zodResolver(signupSchema)` for instantaneous client-side validation.
 - Dispatches `registerUser` via Redux Toolkit and auto-redirects to home upon completion.
-- Handles backend errors gracefully with responsive error alerts.
-- Displays a daisyUI `loading-spinner` on the submit button while the request is in flight.
-- Provides a switch link to navigate to the Login page.
+- Handles backend errors gracefully with reusable `Alert` banners.
+- Displays a loading `Spinner` inside `Button` while the request is in flight.
+- Provides a switch link to navigate to the Login page via React Router.
 
 ### 5. Login Component (`src/components/Login.jsx`)
 A companion authentication component matching the styling of the Signup page:
-- Form fields: Email Address and Password.
+- Form fields: Email Address and Password (`Input` primitives).
 - Show/Hide password toggle button.
 - Built-in validation via `zodResolver(loginSchema)`.
 - Dispatches `loginUser` via Redux Toolkit.
-- Displays real-time error feedback (e.g. `"Invalid credentials"`) in a red daisyUI alert banner.
+- Displays real-time error feedback (e.g. `"Invalid credentials"`) in an `Alert` banner.
 - Auto-clears error alerts on input change.
-- Provides a switch link to navigate to the Signup page.
+- Provides a switch link to navigate to the Signup page via React Router.
 
 ### 6. Problem Slice & Redux Store (`src/store/problemSlice.js` & `src/store/index.js`)
 Dedicated state management module for coding problems:
 - **State Properties**:
-  - `problems`: Array of all available coding problem objects.
-  - `solvedProblems`: Array of problems solved by the authenticated user.
+  - `problems`: Paginated array of coding problem objects for the active page.
+  - `solvedProblems`: Array of problems solved by the authenticated user (cleared on logout/session expiry).
+  - `availableTags`: Sorted unique tag list accumulated across fetched pages.
+  - `pagination`: `{ page, limit, totalPages, totalProblems }` (`DEFAULT_PROBLEMS_LIMIT = 20`).
   - `filters`: Object tracking active filters (`status`, `difficulty`, `tag`, and `search`).
   - `isLoading`: Boolean loading flag during API data fetches.
   - `error`: Error message string if requests fail.
 - **Async Thunks**:
-  - `getAllProblems`: Calls `GET /problem/all` to fetch the problem collection.
+  - `getAllProblems`: Calls `GET /problem/all` with `{ page, limit, difficulty, tag }` and `AbortSignal` support.
   - `getSolvedProblems`: Calls `GET /problem/solved` to fetch solved problem records.
   - `deleteProblem`: Calls `DELETE /problem/delete/:id` (Admin only) to remove a problem.
   - `createProblem`: Calls `POST /problem/create` (Admin only) to create a verified problem.
-- **Filter Actions**:
-  - `setStatusFilter`: Switches between `"all"` and `"solved"`.
-  - `setDifficultyFilter`: Filters by `"all"`, `"easy"`, `"medium"`, or `"hard"`.
-  - `setTagFilter`: Filters by dynamically extracted problem tags.
-  - `setSearchQuery`: Filters by problem title or keyword.
-  - `resetFilters`: Resets all filters back to default.
+  - `updateProblem`: Calls `PUT /problem/update/:id` (Admin only) to update an existing problem.
+- **Filter & Pagination Actions**:
+  - `setStatusFilter`, `setDifficultyFilter`, `setTagFilter`, `setSearchQuery`, `setPage`, and `resetFilters`.
 
 ### 7. Admin Panel Component (`src/components/AdminPanel.jsx`)
-Administrative management console restricted to users with `role: "admin"` providing core problem operations:
-- **1. Create Problem**: Navigates to the dedicated `/problem/create` route to publish a new challenge.
-- **2. Update Problem**: Each problem row contains an "Update Problem" button. When clicked, the modal opens with all current values already pre-filled (title, difficulty, description, tags, test cases, solution code) so the admin can simply edit the desired value and save.
-- **3. Delete Problem**: Each problem row contains a "Delete Problem" button that prompts for confirmation and removes the challenge from the database.
-- **4. Direct Solve / View Access**: Administrators can click on any problem title or the dedicated "Solve" button in the problem table to open the `/problem/:id` Monaco code editor workspace immediately.
-- **Access Guard**: Instant verification preventing unauthorized regular users or unauthenticated visitors from accessing administrative tools.
-- **Platform Analytics**: Real-time summary cards displaying Total Challenges, Easy, Medium, and Hard problem counts.
-- **Problem Directory**: Searchable, filterable table listing challenges with tag badges, difficulty ratings, and action controls.
+Administrative management console restricted to users with `role: "admin"`, composed of `AdminStatsCards`, `AdminProblemTable`, and `AdminProblemModal`:
+- **1. Create Problem**: Navigates to `/problem/create` via React Router.
+- **2. Update Problem**: Opens `AdminProblemModal` pre-filled with the selected problem's fields, test cases, and reference solution.
+- **3. Delete Problem**: Prompts via accessible `ConfirmModal` and deletes the challenge with Sonner toast feedback.
+- **4. Direct Solve / View Access**: Clicking any problem title or the "Solve" button opens `/problem/:id`.
+- **Access Guard**: Instant verification preventing unauthorized users from accessing administrative tools.
+- **Platform Analytics**: `AdminStatsCards` displaying Total, Easy, Medium, and Hard counts.
+- **Problem Directory**: Searchable, difficulty-filterable, and paginated `AdminProblemTable`.
 
 ### 8. Problem Creation Page (`src/components/CreateProblem.jsx`)
-Dedicated creation interface mounted at route `/problem/create`:
-- **Clean Inputs with Helpful Placeholders**: Form fields start completely blank so users can author new problems without deleting placeholder data, while comprehensive syntax examples are placed strictly in input placeholders.
-- **Two Test Cases Requirement & Dynamic Controls**: Explicitly instructs *"You have to upload two test cases."* in both visual and written test case sections. Displays 1 test case by default with `+ Add Test Case` controls to add the required second case.
-- **Dual-Language Code (Python & C++)**: Tabbed editor supporting complete reference solutions and user starter templates for both Python and C++.
-- **Import / Paste JSON**: Modal enabling admins to paste raw challenge JSON to instantly auto-populate all form fields, test cases, and code solutions in one click.
-- **Alert Notification**: Triggers `alert("Problem was created successfully!")` and an in-app DaisyUI alert banner upon creation, automatically redirecting back to the Admin Panel.
+Dedicated creation interface mounted at route `/problem/create`, composed of `TestCaseFieldArray`, `CodeTemplatesSection`, and `JsonImportModal`:
+- **Clean Inputs with Helpful Placeholders**: Form fields start blank with formatting examples in placeholders, validated via `react-hook-form` + `createProblemSchema` (Zod).
+- **Dynamic Test Case Controls**: Uses `TestCaseFieldArray` for both visible and hidden test cases (2 required per section).
+- **Dual-Language Code (Python & C++)**: `CodeTemplatesSection` provides tabbed reference solutions and starter templates for Python and C++.
+- **Import / Paste JSON**: `JsonImportModal` lets admins paste raw challenge JSON to populate all form fields in one click.
+- **Toast & Alert Feedback**: Dispatches `createProblem`, displays a Sonner toast and inline `Alert` banner, and navigates back to `/admin`.
 
 ### 9. Homepage Component (`src/components/Home.jsx`)
 The main problem exploration dashboard featuring:
 - **3 Dynamic Filters**:
-  1. **Status Filter**: Tab toggle for "All Problems" vs "Solved Problems". Utilizes an $O(1)$ `useMemo` hash Set of solved problem IDs for instant checkmark evaluation.
-  2. **Difficulty Filter**: Dropdown filter for Easy, Medium, and Hard with color-coded daisyUI badges.
-  3. **Tag Filter**: Dynamically extracts all unique tags from MongoDB (e.g. `#array`, `#string`) for both dropdown selection and interactive row tag pills.
-- **Live Search Bar**: Real-time filtering across problem titles and tags.
-- **Solved Stats Progress Bar**: Radial progress indicator displaying `solvedCount / totalCount` with percentage.
-- **Problems Table**: Responsive table showing status icons (green `CheckCircle2` for solved vs gray `Circle` for unsolved), difficulty badges, tag badges, and "Solve" action buttons. Clicking on any problem title or the Solve button opens the `/problem/:id` code editor.
+  1. **Status Filter**: Tab toggle for "All Problems" vs "Solved Problems" using an $O(1)$ `useMemo` `Set` of solved IDs.
+  2. **Difficulty Filter**: Dropdown filter for Easy, Medium, and Hard paired with semantic `DifficultyBadge` pills.
+  3. **Tag Filter**: Dropdown and interactive colored `TopicTag` pills in table rows.
+- **Live Search Bar & Pagination**: Real-time search across titles/tags plus server-driven `Pagination` controls (`Previous` / `Next` / page counts).
+- **Solved Stats Card**: Progress bar and `Easy` / `Med` / `Hard` breakdown counts.
+- **Problems Table**: Responsive table showing status icons, problem numbers, `DifficultyBadge`, `TopicTag` pills, and "Solve" action buttons.
 
-### 10. Application Shell, Routing & Error Boundary (`src/App.jsx` & `src/components/ErrorBoundary.jsx`)
+### 10. Application Shell, Routing, Session Handling & Error Boundary (`src/App.jsx` & `src/components/ErrorBoundary.jsx`)
 The main application container featuring:
 - **React Router 7 & Role-Based Guards**:
   - `AdminRoute` protects `/admin` and `/problem/create` (redirecting unauthenticated users to `/login` and non-admin users to `/`).
   - `GuestRoute` redirects logged-in users away from `/login` and `/signup` to `/admin` (for admins) or `/` (for regular users).
   - Catch-all `*` route renders `NotFound.jsx`.
 - **Lazy Code Splitting**: Heavy views (`ProblemDetail`, `AdminPanel`, `CreateProblem`, `Login`, `Signup`, `ChatInterface`) load on demand via `React.lazy` and `Suspense`.
-- **Error Boundaries (`ErrorBoundary.jsx`)**: Root and route-level crash recovery with `Try Again` and `Reload` actions, plus `sonner` `<Toaster />` and `ConfirmModal.jsx` for non-blocking notifications and confirmations.
-- **Initial Auth Check**: Dispatches `checkAuth()` on mount to restore user session from HTTP-only cookies without throwing console errors.
-- **Navigation Bar**: Sticky header with logo, title, user info, admin badge, and responsive navigation links. Automatically hides on `/problem/:id` to give full viewport space to the code editor.
+- **Route-Resetting ErrorBoundary (`ErrorBoundary.jsx`)**: Keyed by `location.pathname` so navigating away from a crashed page recovers automatically, plus `Try Again` and `Reload Page` actions, `sonner` `<Toaster />`, and `ConfirmModal.jsx`.
+- **Global 401 Session Handling & Boot Check**: Dispatches `checkAuth()` on mount (with a cold-start hint after `4s`) and registers `setUnauthorizedHandler` so mid-session `401` errors dispatch `sessionExpired()`, wipe cached user storage, toast, and redirect to `/login`.
+- **Navigation Bar**: Sticky header with custom `Logo`, user profile pill, `Admin` badge, and responsive navigation links (hidden on `/problem/:id`).
 
 ### 11. Problem Detail & Monaco Code Workspace (`src/components/ProblemDetail.jsx`)
-Full-screen split workspace with the AlgoMentor IDE interface:
-- **Top Header Bar**: Clean bar with AlgoMentor logo, `< Problem List` back link, `Run` button, green `Submit` button, and user authentication badge (strictly zero extraneous settings or notification buttons).
-- **Left Panel (Problem Information & Chat)**:
-  - **Description Tab**: Challenge title, difficulty badge, tags, problem statement, and formatted example test cases with input, output, and explanation.
-  - **Editorial Tab & Video Walkthrough**:
-    - **Header Notification**: Dynamically displays a prominent `VIDEO` badge on the Editorial tab button when a solution video is uploaded for the problem.
-    - **Embedded Video Player**: Native HTML5 player with Cloudinary thumbnail poster (`poster={solutionVideo.thumbnailUrl}`), responsive aspect ratio (`aspect-video`), format badge (`MP4`), duration indicator (e.g. `3:05`), byte size in MB, and author credit (`Explained by {firstName}`).
-    - **Loading & Fallback**: Loading spinner while fetching video data, and an empty state card encouraging users to refer to the written editorial when no video has been uploaded yet.
-    - **New Tab Link**: Convenient "Open in New Tab" link with external icon for distraction-free watching.
-    - **Algorithmic Breakdown**: Problem overview, intuition, step-by-step logic, complexity analysis, and complete reference solution in C++ or Python.
-  - **Submissions Tab**: Real-time table fetching the user's historical submissions from `GET /submit/:problemId` (status badge, language, runtime, memory, and date).
-  - **DSA Teacher Tab**: Embedded full-featured AI tutoring assistant with live problem context and Monaco editor code synchronization.
-  - **Tab Switching State Preservation**: Panels toggle via CSS visibility (`hidden` vs active) rather than conditional unmounting, keeping DOM elements, scroll positions, and inputs active.
-- **Right Panel (Monaco Code Editor & Console Drawer)**:
-  - Monaco Editor configured with `vs-dark` theme, line numbers, responsive sizing, and a loading spinner fallback.
-  - **Multi-Language Code Persistence**: Per-language code state (`codeByLanguage`) and `localStorage` caching (`code_${problemId}_${language}`). Switching between Python and C++ preserves all user edits in both languages without reverting to default starter templates.
-  - "Reset Code" button with confirmation prompt, reverting only the active language's starter template.
-  - **Testcase Drawer**: Pill toggles for example test cases showing input and expected output.
-  - **Test Result Drawer**: Live execution results from Judge0 displaying status, runtime, memory, and per-case output comparisons.
+Full-screen split workspace composed of focused subcomponents under `src/components/problem/`:
+- **Top Header Bar**: `Logo`, back link to `/`, `Run` and `Submit` `Button` controls with loading spinners, and user auth badge.
+- **Left Panel (Problem Information & Lazy Chat)**:
+  - **Description Tab (`ProblemDescription.jsx`)**: Title, `DifficultyBadge`, colored `TopicTag` pills, Markdown + KaTeX description, and formatted example test cases.
+  - **Editorial Tab (`ProblemEditorial.jsx`)**: `VIDEO` header badge when present, embedded HTML5 video player with Cloudinary poster, duration/size metadata, intuition, complexity analysis, and reference solution.
+  - **Submissions Tab (`SubmissionHistory.jsx`)**: Real-time table fetching historical submissions from `GET /submit/:problemId`.
+  - **DSA Tutor Tab**: Lazy-loaded `ChatInterface` (loaded on first tab open and kept mounted afterward) synced with problem context and active editor code.
+- **Right Panel (`CodeEditorPane.jsx` & `TestRunnerPanel.jsx`)**:
+  - Monaco Editor configured with the custom `algomentor-obsidian` theme, `Fira Code` font, and loading fallback.
+  - **Multi-Language Code Persistence**: Per-language `codeByLanguage` and `localStorage` caching (`code_${problemId}_${language}`), cleared on logout/session expiry.
+  - **Reset Code**: Confirmation via `ConfirmModal` reverting only the active language's starter template.
+  - **Testcase & Test Result Drawer (`TestRunnerPanel.jsx`)**: Case pill toggles plus live `Run` and async SSE/polling `Submit` verdict breakdowns.
 
-### 12. DSA Teacher Chat Interface & Global Redux State (`src/components/ChatInterface.jsx` & `src/store/chatSlice.js`)
+### 12. DSA Tutor Chat Interface & Global Redux State (`src/components/ChatInterface.jsx` & `src/store/chatSlice.js`)
 Dedicated interactive chat interface for algorithmic guidance and code critique:
-- **Global Redux State (`chatSlice`)**: All conversation messages are managed centrally in Redux and synchronized with `localStorage` (`dsa_chat_conversations`). Switching tabs between Description, Editorial, and Submissions never destroys or resets the chat.
-- **daisyUI Chat Architecture**: Utilizes `chat`, `chat-start`, `chat-end`, `chat-image avatar`, `chat-header`, `chat-footer`, and responsive `chat-bubble` (`chat-bubble-neutral` for user and card-styled `bg-base-200 border` for the teacher).
+- **Global Redux State (`chatSlice`)**: Conversations are stored per channel ID in Redux and synchronized with `localStorage` (`dsa_chat_conversations`), then cleared automatically on `logoutUser` and `sessionExpired`.
+- **Tailwind Card & Bubble Chat Layout**: Responsive message bubbles with role metadata, quick-prompt chips, typing indicator, and rounded pill composer.
 - **One-Click Code & Quote Copy (`FormattedMessage.jsx`)**:
-  - Automatically parses markdown triple-backtick code blocks and renders them in IDE-styled dark containers with language badges and a dedicated **"Copy code"** button (toggles to a green checkmark and "Copied!" for 2 seconds).
-  - Parses blockquotes (`> ...`) into callouts with an amber accent bar and a **"Copy quote"** button.
-  - Header-level one-click copy button to copy the entire message text to clipboard.
+  - Parses markdown triple-backtick code blocks and blockquotes (`> ...`) with one-click copy buttons and unmount-safe `useCopyFeedback` timers.
   - Cross-browser clipboard utility with `navigator.clipboard` and `execCommand` fallback (`src/lib/clipboard.js`).
-- **useRef Hook Auto-Scroll**: Implemented the `useRef` hook (`latestChatRef`) attached to a scroll anchor that automatically scrolls the chat down to the newest message smoothly.
-- **Context Injection**: Transmits problem title, description, and the user's Monaco editor code to the backend so the AI can analyze and critique student code directly.
-- **Strict Authentication Guard**: Visual badge displays "Online" vs "Sign In Required", locking input with warnings if unauthenticated.
+- **useRef Hook Auto-Scroll**: Automatically scrolls smoothly to the newest message via `latestChatRef`.
+- **Context Injection & Auth Guard**: Sends problem title, description, and active Monaco code to `POST /chat`, and shows a sign-in prompt when unauthenticated.
 
 ### 13. Styling & Theme Configuration (`src/index.css` & `index.html`)
-- Configured Tailwind CSS 4 (`@import "tailwindcss";`) with custom `@theme` semantic color tokens (`canvas`, `panel`, `brand`, `easy`, `medium`, `hard`, `border`, and light-mode `[data-theme="light"]` overrides) and custom dark scrollbars.
-- Embedded SVG favicon in `index.html` to eliminate 404 console errors.
+- Configured Tailwind CSS 4 (`@import "tailwindcss";`) with `@theme` font tokens (`--font-sans` Inter, `--font-mono` Fira Code), sub-`xs` typography scale (`--text-2xs`, `--text-caption`), semantic obsidian color tokens (`canvas`, `panel`, `brand`, `easy`, `medium`, `hard`, `tag-*`, `heading`, `primary`, `secondary`, `muted`, `border`), and custom dark scrollbars.
+- Embedded custom geometric `AlgoMentor` SVG favicon in `index.html`.
 
 ### 14. Solution Video Upload Modal (`src/components/VideoUploadModal.jsx`)
 Full-featured solution video management system for administrators:
@@ -442,40 +461,77 @@ In-depth video explanation embedded seamlessly within the problem interface:
 
 ```
 Algo Mentor frontend/
+├── .github/workflows/
+│   └── ci.yml                       # GitHub Actions CI gate (lint, test, build on push & PR)
+├── functions/api/
+│   └── [[path]].js                  # Cloudflare Pages same-origin proxy & 502 error sanitizer
 ├── src/
 │   ├── components/
-│   │   ├── AdminPanel.jsx        # Admin dashboard for problem management & catalog stats
-│   │   ├── ChatInterface.jsx     # DSA Teacher chat interface with auto-scroll & context sync
-│   │   ├── ConfirmModal.jsx      # Reusable confirmation dialog replacing native confirm()
-│   │   ├── CreateProblem.jsx     # Dedicated /problem/create form (react-hook-form + Zod)
-│   │   ├── ErrorBoundary.jsx     # React error boundary for graceful crash recovery
-│   │   ├── FormattedMessage.jsx  # Markdown parser with one-click code/quote copy buttons
-│   │   ├── Home.jsx              # Homepage with 3 filters, stats, and problem table
-│   │   ├── Login.jsx             # Login form component with validation & Redux dispatch
-│   │   ├── NotFound.jsx          # 404 fallback page for unmatched routes
-│   │   ├── ProblemDetail.jsx     # Monaco Editor split workspace with SSE async submission flow
-│   │   ├── Signup.jsx            # 3-input signup form component with auto-redirect
-│   │   └── VideoUploadModal.jsx  # 4-step direct Cloudinary video upload modal (100MB limit)
+│   │   ├── admin/
+│   │   │   ├── AdminProblemModal.jsx    # Edit/create problem modal for AdminPanel
+│   │   │   ├── AdminProblemTable.jsx    # Searchable, paginated admin problems table
+│   │   │   ├── AdminStatsCards.jsx      # Summary breakdown cards (Total, Easy, Medium, Hard)
+│   │   │   ├── CodeTemplatesSection.jsx # Tabbed Python/C++ reference & starter code editor
+│   │   │   ├── JsonImportModal.jsx      # JSON import dialog for CreateProblem
+│   │   │   └── TestCaseFieldArray.jsx   # Reusable visible/hidden test case field array
+│   │   ├── problem/
+│   │   │   ├── CodeEditorPane.jsx       # Monaco Editor pane with obsidian theme & language switcher
+│   │   │   ├── ProblemDescription.jsx   # Markdown/KaTeX problem statement & examples
+│   │   │   ├── ProblemEditorial.jsx     # Video walkthrough player & algorithmic notes
+│   │   │   ├── SubmissionHistory.jsx    # Authenticated problem submission history table
+│   │   │   └── TestRunnerPanel.jsx      # Bottom Testcase & Test Result drawer
+│   │   ├── ui/
+│   │   │   ├── Alert.jsx                # Shared inline error & success alert banner
+│   │   │   ├── Button.jsx               # Shared button primitive with loading spinner
+│   │   │   ├── Input.jsx                # Labeled form input with icon & validation error
+│   │   │   ├── Pagination.jsx           # Shared pagination controls
+│   │   │   ├── Spinner.jsx              # Configurable loading spinner primitive
+│   │   │   └── index.js                 # Barrel exports for UI primitives
+│   │   ├── __tests__/                   # Component flow tests (Login, Home filters/pagination)
+│   │   ├── AdminPanel.jsx               # Admin dashboard orchestrator & modals
+│   │   ├── ChatInterface.jsx            # DSA Tutor chat interface with auto-scroll & context sync
+│   │   ├── ConfirmModal.jsx             # Accessible confirmation dialog replacing native confirm()
+│   │   ├── CreateProblem.jsx            # /problem/create form (react-hook-form + Zod)
+│   │   ├── DifficultyBadge.jsx          # Semantic difficulty pill badge
+│   │   ├── ErrorBoundary.jsx            # Route-resetting React error boundary
+│   │   ├── FormattedMessage.jsx         # Markdown parser with one-click code/quote copy buttons
+│   │   ├── Home.jsx                     # Homepage with filters, stats, pagination & problem table
+│   │   ├── Login.jsx                    # Login form component with Zod validation
+│   │   ├── Logo.jsx                     # Custom geometric AlgoMentor SVG emblem
+│   │   ├── NotFound.jsx                 # 404 fallback page for unmatched routes
+│   │   ├── ProblemDetail.jsx            # Split IDE workspace with lazy ChatInterface & SSE runner
+│   │   ├── Signup.jsx                   # 3-input signup form component with auto-redirect
+│   │   ├── TopicTag.jsx                 # Deterministic colored topic tag pill
+│   │   └── VideoUploadModal.jsx         # 4-step direct Cloudinary video upload modal (100MB limit)
 │   ├── lib/
-│   │   ├── api.js                # Axios client, SSE/polling submission helper & AbortSignal support
-│   │   └── clipboard.js          # Cross-browser clipboard copy utility with fallback
+│   │   ├── __tests__/                   # API 401 interceptor & Cloudflare proxy tests
+│   │   ├── api.js                       # Axios client, cold-start warm-up, 401 handler & SSE helper
+│   │   ├── clipboard.js                 # Cross-browser clipboard copy utility with fallback
+│   │   └── storage.js                   # Logout/session-expiry localStorage cleanup utility
 │   ├── schemas/
-│   │   ├── authSchema.js         # Zod validation schemas for signup & login
-│   │   └── problemSchema.js      # Zod validation schema for problem creation & test cases
+│   │   ├── __tests__/                   # Zod validation schema tests
+│   │   ├── authSchema.js                # Zod validation schemas for signup & login
+│   │   └── problemSchema.js             # Zod validation schema for problem creation & test cases
 │   ├── store/
-│   │   ├── authSlice.js          # Redux slice with Axios thunks (register, login, check, logout)
-│   │   ├── chatSlice.js          # Redux slice for persistent AI chat conversations
-│   │   ├── problemSlice.js       # Redux slice with problem fetching, admin actions & filters
-│   │   └── index.js              # Redux store configuration combining all reducers
-│   ├── App.jsx                   # React Router shell, lazy routes, role guards & floating tutor
-│   ├── index.css                 # Tailwind CSS 4 & semantic @theme color tokens
-│   └── main.jsx                  # React DOM mounting entrypoint with ErrorBoundary, Redux & Router
-├── .env.example                  # Example environment variable file
-├── .gitignore                    # Production git ignore configuration
-├── index.html                    # HTML entrypoint with dark theme & SVG favicon
-├── package.json                  # Dependencies and build scripts
-├── readme.md                     # Project documentation and progress log
-└── vite.config.js                # Vite configuration with /api backend proxy
+│   │   ├── __tests__/                   # Redux slice & thunk tests (authSlice, problemSlice)
+│   │   ├── authSlice.js                 # Redux auth state, thunks & sessionExpired action
+│   │   ├── chatSlice.js                 # Redux persistent AI chat state (cleared on logout)
+│   │   ├── problemSlice.js              # Redux problem catalog, pagination, filters & CRUD thunks
+│   │   └── index.js                     # Redux store configuration combining all reducers
+│   ├── test/
+│   │   └── setup.js                     # Vitest & @testing-library/jest-dom setup
+│   ├── App.jsx                          # React Router shell, guards, ErrorBoundary & global 401 hook
+│   ├── index.css                        # Tailwind CSS 4 @theme design tokens, fonts & base styles
+│   └── main.jsx                         # React DOM mounting entrypoint with Redux & BrowserRouter
+├── .env.example                         # Example environment variable file
+├── .gitignore                           # Production git ignore configuration
+├── .prettierignore                      # Prettier ignore rules
+├── .prettierrc                          # Prettier formatting configuration
+├── eslint.config.js                     # ESLint v9 flat config (React Hooks, a11y, Prettier)
+├── index.html                           # HTML entrypoint with Inter/Fira Code fonts & SVG favicon
+├── package.json                         # Dependencies, lint, test, format & build scripts
+├── readme.md                            # Project documentation and progress log
+└── vite.config.js                       # Vite + Vitest config, /api proxy & manualChunks splitting
 ```
 
 ---
@@ -529,12 +585,19 @@ npm run dev
 ```
 The application will be running at `http://localhost:5173`. Ensure your backend server is also running on `http://localhost:3000`.
 
-### 3. Build for Production
+### 3. Run Quality Checks (Lint, Format & Tests)
+```bash
+npm run lint
+npm test
+npm run format:check
+```
+
+### 4. Build for Production
 ```bash
 npm run build
 ```
 
-### 4. Preview Production Build
+### 5. Preview Production Build
 ```bash
 npm run preview
 ```

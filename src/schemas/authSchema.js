@@ -5,16 +5,9 @@ import { z } from "zod";
  * Matches backend validation rules (first name required, valid email, strong password).
  */
 export const signupSchema = z.object({
-  firstName: z
-    .string()
-    .trim()
-    .min(1, "First name is required"),
+  firstName: z.string().trim().min(1, "First name is required"),
 
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email is required")
-    .email("Please enter a valid email address"),
+  email: z.string().trim().min(1, "Email is required").email("Please enter a valid email address"),
 
   password: z
     .string()
@@ -30,13 +23,7 @@ export const signupSchema = z.object({
  * Requires a valid email and non-empty password.
  */
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, "Email is required")
-    .email("Please enter a valid email address"),
+  email: z.string().trim().min(1, "Email is required").email("Please enter a valid email address"),
 
-  password: z
-    .string()
-    .min(1, "Password is required"),
+  password: z.string().min(1, "Password is required"),
 });
