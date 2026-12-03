@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer from "./authSlice";
-import problemReducer from "./problemSlice";
-import chatReducer from "./chatSlice";
+import authReducer from "@/store/auth";
+import problemReducer from "@/store/problems";
+import chatReducer from "@/store/chat";
 
 export const store = configureStore({
   reducer: {

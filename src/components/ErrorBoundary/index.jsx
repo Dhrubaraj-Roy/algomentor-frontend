@@ -1,0 +1,117 @@
+import React, { Component } from "react";
+import { AlertTriangle, RotateCcw, RefreshCw } from "lucide-react";
+import {
+  ERROR_BOUNDARY_CARD_CLASSES,
+  ERROR_BOUNDARY_COMPACT_CLASSES,
+  ERROR_BOUNDARY_PAGE_CLASSES,
+  ERROR_BOUNDARY_PRIMARY_BTN,
+  ERROR_BOUNDARY_SECONDARY_BTN,
+} from "./styles";
+
+export default class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error("[ErrorBoundary caught an error]:", error, errorInfo);
+  }
+
+  handleReset = () => {
+    this.setState({ hasError: false, error: null });
+    if (this.props.onReset) {
+      this.props.onReset();
+    }
+  };
+
+  render() {
+    if (this.state.hasError) {
+      if (this.props.fallback) {
+        return typeof this.props.fallback === "function"
+          ? this.props.fallback({
+              error: this.state.error,
+              reset: this.handleReset,
+            })
+          : this.props.fallback;
+      }
+
+      const {
+        title = "Something went wrong",
+        message = "An unexpected error occurred while rendering this component.",
+        compact = false,
+      } = this.props;
+
+      if (compact) {
+        return (
+          <div className={ERROR_BOUNDARY_COMPACT_CLASSES}>
+            <div className="w-8 h-8 rounded-full bg-hard/10 text-hard flex items-center justify-center">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-heading">{title}</div>
+              <p className="text-caption text-secondary mt-0.5 max-w-xs">
+                {this.state.error?.message || message}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={this.handleReset}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-accent-ink hover:bg-accent-ink-hover text-on-accent transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Retry</span>
+            </button>
+          </div>
+        );
+      }
+
+      return (
+        <div className={ERROR_BOUNDARY_PAGE_CLASSES}>
+          <div className={ERROR_BOUNDARY_CARD_CLASSES}>
+            <div className="w-12 h-12 rounded-full bg-hard/10 text-hard flex items-center justify-center mx-auto border border-hard/20">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+
+            <div className="space-y-1.5">
+              <h2 className="text-base font-bold text-heading">{title}</h2>
+              <p className="text-xs text-secondary leading-relaxed">{message}</p>
+            </div>
+
+            {this.state.error?.message && (
+              <div className="text-left bg-panel-subtle border border-border p-3 rounded-md text-caption font-mono text-hard break-words max-h-24 overflow-y-auto">
+                {this.state.error.message}
+              </div>
+            )}
+
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={this.handleReset}
+                className={ERROR_BOUNDARY_PRIMARY_BTN}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Try Again</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className={ERROR_BOUNDARY_SECONDARY_BTN}
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Reload Page</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}

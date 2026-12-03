@@ -1,0 +1,87 @@
+@theme {
+  /* Font Families */
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono: "Fira Code", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Sub-xs Typography Scale */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 0.875rem;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+
+  /* Obsidian Canvas Surfaces */
+  --color-canvas: #0d0d0f;
+  --color-canvas-subtle: #111114;
+  --color-canvas-muted: #09090b;
+
+  /* Panel & Surface (Cards, Sidebars, Tables, Inputs) */
+  --color-panel: #151518;
+  --color-panel-subtle: #101013;
+  --color-panel-header: #19191c;
+  --color-panel-elevated: #1f1f24;
+  --color-panel-hover: #232328;
+  --color-panel-active: #2b2b31;
+  --color-panel-border: #25252a;
+  --color-panel-border-subtle: #313137;
+
+  /* Hairline Border Tokens */
+  --color-border: #25252a;
+  --color-border-subtle: #313137;
+  --color-border-muted: #1b1b1f;
+  --color-border-focus: #3fb950;
+
+  /* AlgoMentor Brand Accent (GitHub Emerald Green) */
+  --color-brand: #3fb950;
+  --color-brand-hover: #2ea043;
+  --color-brand-active: #238636;
+  --color-brand-muted: rgba(63, 185, 80, 0.14);
+
+  /* High-Contrast Accent & Button Ink Tokens */
+  --color-accent-ink: #f4f4f5;
+  --color-accent-ink-hover: #ffffff;
+  --color-on-accent: #0d0d0f;
+  --color-on-brand: #ffffff;
+
+  /* Problem Difficulty & Semantic Status */
+  --color-easy: #3fb950;
+  --color-easy-hover: #2ea043;
+  --color-easy-muted: rgba(63, 185, 80, 0.14);
+
+  --color-medium: #e3b341;
+  --color-medium-hover: #d29922;
+  --color-medium-muted: rgba(227, 179, 65, 0.14);
+
+  --color-hard: #f85149;
+  --color-hard-hover: #da3633;
+  --color-hard-muted: rgba(248, 81, 73, 0.14);
+
+  /* Topic Tag Accents */
+  --color-tag-sky: #58a6ff;
+  --color-tag-violet: #bc8cff;
+  --color-tag-teal: #39c5cf;
+  --color-tag-orange: #f0883e;
+  --color-tag-pink: #f778ba;
+  --color-tag-emerald: #3fb950;
+
+  /* Typography Color Tokens */
+  --color-heading: #ffffff;
+  --color-primary: #ececef;
+  --color-secondary: #9b9ba4;
+  --color-muted: #6e6e77;
+}
+
+:root {
+  /* Mirror CSS variables for standard CSS / library access */
+  --canvas: var(--color-canvas);
+  --canvas-subtle: var(--color-canvas-subtle);
+  --panel: var(--color-panel);
+  --panel-subtle: var(--color-panel-subtle);
+  --panel-elevated: var(--color-panel-elevated);
+  --brand: var(--color-brand);
+  --easy: var(--color-easy);
+  --medium: var(--color-medium);
+  --hard: var(--color-hard);
+  --border: var(--color-border);
+}

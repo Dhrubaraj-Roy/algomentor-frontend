@@ -1,0 +1,256 @@
+import React from "react";
+import { Copy, Check, Terminal, Quote } from "lucide-react";
+import { useCopyFeedback } from "@/hooks/useCopyFeedback";
+import {
+  BLOCKQUOTE_CLASSES,
+  CODE_BLOCK_CLASSES,
+  CODE_COPY_BTN_CLASSES,
+  CODE_HEADER_CLASSES,
+  INLINE_CODE_CLASSES,
+} from "./styles";
+
+/**
+ * Single Code Block with One-Click Copy
+ */
+export function CodeBlockItem({ language = "code", code = "" }) {
+  const { copied, copyText } = useCopyFeedback();
+  const displayLang = (language || "CODE").toUpperCase();
+
+  return (
+    <div className={CODE_BLOCK_CLASSES}>
+      <div className={CODE_HEADER_CLASSES}>
+        <div className="flex items-center gap-2">
+          <Terminal className="w-3.5 h-3.5 text-brand" />
+          <span className="text-caption font-sans font-medium text-secondary">{displayLang}</span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => copyText(code)}
+          className={CODE_COPY_BTN_CLASSES}
+          title="Copy code to clipboard"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3 h-3 text-easy" />
+              <span className="text-easy">Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-3 h-3" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      <div className="p-3 overflow-x-auto leading-relaxed select-text text-xs bg-canvas font-mono">
+        <pre className="m-0 p-0 whitespace-pre text-primary selection:bg-brand/20">{code}</pre>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Single Blockquote Item with One-Click Copy
+ */
+export function BlockQuoteItem({ text = "" }) {
+  const { copied, copyText } = useCopyFeedback();
+
+  return (
+    <div className={BLOCKQUOTE_CLASSES}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-1.5 flex-1 min-w-0">
+          <Quote className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5 opacity-80" />
+          <div className="whitespace-pre-wrap leading-relaxed">{text}</div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => copyText(text)}
+          className="h-5 px-1.5 rounded text-2xs gap-1 shrink-0 bg-panel hover:bg-panel-hover border border-border-subtle text-secondary hover:text-heading transition-all flex items-center"
+          title="Copy quote"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3 h-3 text-easy" />
+              <span className="text-easy">Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-3 h-3" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function renderInlineText(text) {
+  if (!text) return null;
+
+  const codeParts = text.split(/(`[^`]+`)/g);
+
+  return codeParts.map((part, pIdx) => {
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      const inlineCode = part.slice(1, -1);
+      return (
+        <code key={pIdx} className={INLINE_CODE_CLASSES}>
+          {inlineCode}
+        </code>
+      );
+    }
+
+    const boldParts = part.split(/(\*\*[^*]+\*\*)/g);
+    return boldParts.map((bPart, bIdx) => {
+      if (bPart.startsWith("**") && bPart.endsWith("**") && bPart.length > 4) {
+        return (
+          <strong key={`${pIdx}-${bIdx}`} className="font-semibold text-heading">
+            {bPart.slice(2, -2)}
+          </strong>
+        );
+      }
+      return bPart;
+    });
+  });
+}
+
+function TextBlock({ content }) {
+  const lines = content.split("\n");
+  const elements = [];
+  let quoteBuffer = [];
+
+  const flushQuoteBuffer = () => {
+    if (quoteBuffer.length > 0) {
+      const fullQuote = quoteBuffer.join("\n");
+      elements.push(<BlockQuoteItem key={`quote-${elements.length}`} text={fullQuote} />);
+      quoteBuffer = [];
+    }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (trimmed.startsWith(">")) {
+      const cleanQuoteLine = trimmed.replace(/^>\s?/, "");
+      quoteBuffer.push(cleanQuoteLine);
+      continue;
+    } else {
+      flushQuoteBuffer();
+    }
+
+    if (!trimmed) {
+      elements.push(<div key={`spacer-${i}`} className="h-1.5" />);
+      continue;
+    }
+
+    if (trimmed.startsWith("### ")) {
+      elements.push(
+        <h4 key={`h4-${i}`} className="font-bold text-xs text-heading mt-2 mb-1 tracking-tight">
+          {renderInlineText(trimmed.replace(/^###\s+/, ""))}
+        </h4>
+      );
+      continue;
+    }
+    if (trimmed.startsWith("## ")) {
+      elements.push(
+        <h3 key={`h3-${i}`} className="font-bold text-sm text-heading mt-2.5 mb-1 tracking-tight">
+          {renderInlineText(trimmed.replace(/^##\s+/, ""))}
+        </h3>
+      );
+      continue;
+    }
+    if (trimmed.startsWith("# ")) {
+      elements.push(
+        <h2 key={`h2-${i}`} className="font-bold text-base text-heading mt-3 mb-1.5 tracking-tight">
+          {renderInlineText(trimmed.replace(/^#\s+/, ""))}
+        </h2>
+      );
+      continue;
+    }
+
+    const isBullet = trimmed.startsWith("- ") || trimmed.startsWith("* ");
+    const isNumbered = /^\d+\.\s/.test(trimmed);
+
+    if (isBullet || isNumbered) {
+      const listContent = trimmed.replace(/^(-|\*|\d+\.)\s+/, "");
+      elements.push(
+        <div key={`li-${i}`} className="flex items-start gap-2 my-0.5 pl-1">
+          <span className="text-brand text-2xs mt-0.5 select-none font-mono">
+            {isBullet ? "•" : trimmed.match(/^\d+\./)[0]}
+          </span>
+          <div className="flex-1 leading-relaxed text-xs text-primary">
+            {renderInlineText(listContent)}
+          </div>
+        </div>
+      );
+      continue;
+    }
+
+    elements.push(
+      <p key={`p-${i}`} className="leading-relaxed my-0.5 text-primary">
+        {renderInlineText(line)}
+      </p>
+    );
+  }
+
+  flushQuoteBuffer();
+
+  return <div className="space-y-0.5">{elements}</div>;
+}
+
+export default function FormattedMessage({ text = "" }) {
+  if (!text) return null;
+
+  const codeBlockRegex = /```([a-zA-Z0-9_+#.-]*)\n([\s\S]*?)```/g;
+  const segments = [];
+  let lastIndex = 0;
+  let match;
+
+  while ((match = codeBlockRegex.exec(text)) !== null) {
+    const textBefore = text.slice(lastIndex, match.index);
+    if (textBefore) {
+      segments.push({ type: "text", content: textBefore });
+    }
+
+    segments.push({
+      type: "code",
+      language: match[1] || "code",
+      code: match[2].trimEnd(),
+    });
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  const remaining = text.slice(lastIndex);
+  if (remaining) {
+    const unclosedMatch = remaining.match(/```([a-zA-Z0-9_+#.-]*)\n([\s\S]*)$/);
+    if (unclosedMatch) {
+      const beforeUnclosed = remaining.slice(0, unclosedMatch.index);
+      if (beforeUnclosed) {
+        segments.push({ type: "text", content: beforeUnclosed });
+      }
+      segments.push({
+        type: "code",
+        language: unclosedMatch[1] || "code",
+        code: unclosedMatch[2].trimEnd(),
+      });
+    } else {
+      segments.push({ type: "text", content: remaining });
+    }
+  }
+
+  return (
+    <div className="w-full break-words">
+      {segments.map((seg, idx) => {
+        if (seg.type === "code") {
+          return <CodeBlockItem key={`code-${idx}`} language={seg.language} code={seg.code} />;
+        }
+        return <TextBlock key={`text-${idx}`} content={seg.content} />;
+      })}
+    </div>
+  );
+}
