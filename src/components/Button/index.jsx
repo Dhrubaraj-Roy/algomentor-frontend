@@ -16,7 +16,7 @@ export default function Button({
   children,
   ...props
 }) {
-  const resolvedSpinner = spinnerVariant || (variant === "primary" ? "dark" : "white");
+  const resolvedSpinner = spinnerVariant || (variant === "primary" ? "onAccent" : "onBrand");
 
   return (
     <button

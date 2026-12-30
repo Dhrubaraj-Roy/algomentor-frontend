@@ -1,11 +1,14 @@
-export const VIDEO_MODAL_OVERLAY_CLASSES =
-  "fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim backdrop-blur-xs text-xs";
+import {
+  MODAL_HEADER_CLASSES,
+  MODAL_PANEL_DIALOG_CLASSES,
+  MODAL_SCRIM_OVERLAY_CLASSES,
+} from "@/themes/sharedStyles";
 
-export const VIDEO_MODAL_DIALOG_CLASSES =
-  "bg-panel border border-border w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]";
+export const VIDEO_MODAL_OVERLAY_CLASSES = `${MODAL_SCRIM_OVERLAY_CLASSES} text-xs`;
 
-export const VIDEO_MODAL_HEADER_CLASSES =
-  "p-4 border-b border-border flex items-center justify-between bg-panel-header";
+export const VIDEO_MODAL_DIALOG_CLASSES = `${MODAL_PANEL_DIALOG_CLASSES} max-w-2xl max-h-[90dvh]`;
+
+export const VIDEO_MODAL_HEADER_CLASSES = MODAL_HEADER_CLASSES;
 
 export const VIDEO_MODAL_META_BOX_CLASSES = "bg-panel-subtle p-2.5 rounded border border-border";
 

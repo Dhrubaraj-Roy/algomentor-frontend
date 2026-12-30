@@ -34,6 +34,7 @@ import ProblemEditorial from "./components/ProblemEditorial";
 import SubmissionHistory from "./components/SubmissionHistory";
 import CodeEditorPane from "./components/CodeEditorPane";
 import TestRunnerPanel from "./components/TestRunnerPanel";
+import WorkspaceSkeleton from "./components/WorkspaceSkeleton";
 import {
   getWorkspaceTabClasses,
   WORKSPACE_HEADER_CLASSES,
@@ -336,17 +337,12 @@ export default function ProblemDetailPage({ problemId: propProblemId }) {
   };
 
   if (isLoadingProblem) {
-    return (
-      <div className="h-screen bg-canvas flex flex-col items-center justify-center space-y-3">
-        <Spinner size="xl" />
-        <p className="text-xs text-secondary">Loading problem...</p>
-      </div>
-    );
+    return <WorkspaceSkeleton />;
   }
 
   if (problemError || !problem) {
     return (
-      <div className="h-screen bg-canvas flex items-center justify-center p-4">
+      <div className="min-h-dvh bg-canvas flex items-center justify-center p-4">
         <div className="max-w-md w-full p-6 bg-panel rounded-xl border border-border text-center space-y-4">
           <div className="w-10 h-10 bg-hard/10 text-hard rounded-full flex items-center justify-center mx-auto">
             <AlertCircle className="w-5 h-5" />
@@ -500,6 +496,9 @@ export default function ProblemDetailPage({ problemId: propProblemId }) {
                   problem={problem}
                   currentCode={code}
                   language={selectedLanguage}
+                  runResult={runResult}
+                  submissionResult={submissionResult}
+                  actionError={actionError}
                   onNavigateToLogin={() => navigate("/login")}
                 />
               </Suspense>

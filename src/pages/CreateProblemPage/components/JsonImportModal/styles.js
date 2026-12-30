@@ -1,8 +1,11 @@
-export const JSON_MODAL_OVERLAY_CLASSES =
-  "fixed inset-0 z-50 bg-scrim backdrop-blur-xs flex items-center justify-center p-4";
-export const JSON_MODAL_DIALOG_CLASSES =
-  "bg-panel rounded-xl border border-border w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl text-xs";
-export const JSON_MODAL_HEADER_CLASSES =
-  "p-4 border-b border-border flex items-center justify-between bg-panel-header";
-export const JSON_MODAL_TEXTAREA_CLASSES =
-  "w-full p-3 bg-panel-subtle border border-border rounded font-mono text-xs text-heading leading-relaxed focus:outline-none focus:border-brand";
+import {
+  FIELD_FOCUS_CLASSES,
+  MODAL_HEADER_CLASSES,
+  MODAL_PANEL_DIALOG_CLASSES,
+  MODAL_SCRIM_OVERLAY_CLASSES,
+} from "@/themes/sharedStyles";
+
+export const JSON_MODAL_OVERLAY_CLASSES = MODAL_SCRIM_OVERLAY_CLASSES;
+export const JSON_MODAL_DIALOG_CLASSES = `${MODAL_PANEL_DIALOG_CLASSES} max-w-2xl max-h-[90dvh] text-xs`;
+export const JSON_MODAL_HEADER_CLASSES = MODAL_HEADER_CLASSES;
+export const JSON_MODAL_TEXTAREA_CLASSES = `w-full p-3 bg-panel-subtle border border-border rounded font-mono text-xs text-heading leading-relaxed ${FIELD_FOCUS_CLASSES}`;

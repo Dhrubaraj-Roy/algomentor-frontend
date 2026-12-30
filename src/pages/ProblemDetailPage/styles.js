@@ -1,10 +1,11 @@
 export const WORKSPACE_SHELL_CLASSES =
-  "flex flex-col h-screen bg-canvas text-primary overflow-hidden";
+  "flex flex-col min-h-dvh md:h-dvh bg-canvas text-primary md:overflow-hidden";
 
 export const WORKSPACE_HEADER_CLASSES =
   "h-[46px] bg-canvas border-b border-border px-3 sm:px-4 flex items-center justify-between shrink-0";
 
-export const WORKSPACE_SPLIT_CLASSES = "flex-1 flex flex-col md:flex-row overflow-hidden p-2 gap-2";
+export const WORKSPACE_SPLIT_CLASSES =
+  "flex-1 flex flex-col md:flex-row md:overflow-hidden p-2 gap-2";
 
 export const WORKSPACE_PANE_CLASSES =
   "w-full md:w-1/2 flex flex-col bg-panel rounded-lg border border-border overflow-hidden shadow-xs";

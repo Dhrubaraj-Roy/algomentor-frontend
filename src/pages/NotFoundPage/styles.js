@@ -1,5 +1,5 @@
 export const NOT_FOUND_WRAPPER_CLASSES =
-  "min-h-[calc(100vh-52px)] bg-canvas text-heading flex items-center justify-center p-4";
+  "min-h-[calc(100dvh-52px)] bg-canvas text-heading flex items-center justify-center p-4";
 export const NOT_FOUND_CARD_CLASSES =
   "max-w-md w-full bg-panel border border-border rounded-xl p-8 text-center space-y-5 shadow-2xl";
 export const NOT_FOUND_ICON_CLASSES =

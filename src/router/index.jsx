@@ -25,7 +25,7 @@ const AuthPage = lazy(() => import("@/pages/AuthPage"));
 
 function RouteLoadingFallback() {
   return (
-    <div className="min-h-[calc(100vh-52px)] bg-canvas flex items-center justify-center">
+    <div className="min-h-[calc(100dvh-52px)] bg-canvas flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
         <Spinner size="lg" />
         <span className="text-xs text-secondary">Loading view...</span>

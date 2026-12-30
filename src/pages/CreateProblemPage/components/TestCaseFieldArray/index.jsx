@@ -1,5 +1,6 @@
 import React from "react";
 import { AlertCircle, Plus, Trash2 } from "lucide-react";
+import { FIELD_FOCUS_CLASSES } from "@/themes/sharedStyles";
 import {
   getTestCaseTextareaClasses,
   TESTCASE_ADD_BTN_CLASSES,
@@ -130,7 +131,7 @@ export default function TestCaseFieldArray({
                     type="text"
                     placeholder="Why this output is expected..."
                     {...register(`${name}.${index}.explanation`)}
-                    className="w-full h-7 px-2.5 bg-panel border border-border rounded text-xs text-heading focus:outline-none focus:border-brand"
+                    className={`w-full h-7 px-2.5 bg-panel border border-border rounded text-xs text-heading ${FIELD_FOCUS_CLASSES}`}
                   />
                 </div>
               )}

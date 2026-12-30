@@ -15,6 +15,7 @@ import DifficultyBadge from "@/components/DifficultyBadge";
 import TopicTag from "@/components/TopicTag";
 import Pagination from "@/components/Pagination";
 import Spinner from "@/components/Spinner";
+import { FIELD_FOCUS_CLASSES } from "@/themes/sharedStyles";
 import {
   getStatusTabClasses,
   HOME_FILTER_BAR_CLASSES,
@@ -201,7 +202,7 @@ export default function HomePage() {
                 placeholder="Filter by title or tag..."
                 value={filters.search}
                 onChange={(e) => dispatch(setSearchQuery(e.target.value))}
-                className="w-full h-8 pl-8 pr-3 text-xs bg-panel-subtle border border-border rounded-lg text-heading placeholder:text-muted focus:outline-none focus:border-brand transition-colors"
+                className={`w-full h-8 pl-8 pr-3 text-xs bg-panel-subtle border border-border rounded-lg text-heading placeholder:text-muted transition-colors ${FIELD_FOCUS_CLASSES}`}
               />
             </div>
 

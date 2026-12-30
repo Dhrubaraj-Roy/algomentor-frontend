@@ -9,6 +9,7 @@ import Alert from "@/components/Alert";
 import Button from "@/components/Button";
 import { createProblemSchema } from "@/schemas/problem";
 import { createProblem } from "@/store/problems/actions";
+import { FIELD_FOCUS_CLASSES } from "@/themes/sharedStyles";
 import { CREATE_PROBLEM_DEFAULT_VALUES } from "./constants";
 import TestCaseFieldArray from "./components/TestCaseFieldArray";
 import CodeTemplatesSection from "./components/CodeTemplatesSection";
@@ -330,7 +331,7 @@ export default function CreateProblemPage() {
             type="text"
             placeholder="e.g. stack, string, hash-table"
             {...register("tags")}
-            className="w-full h-8 px-3 bg-panel-subtle border border-border rounded text-heading focus:outline-none focus:border-brand"
+            className={`w-full h-8 px-3 bg-panel-subtle border border-border rounded text-heading ${FIELD_FOCUS_CLASSES}`}
           />
         </div>
 

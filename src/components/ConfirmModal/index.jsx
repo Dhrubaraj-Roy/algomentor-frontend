@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import Spinner from "@/components/Spinner";
 import {
   CONFIRM_BACKDROP_CLASSES,
   CONFIRM_CANCEL_BTN_CLASSES,
@@ -115,9 +116,7 @@ export default function ConfirmModal({
               isLoading ? "opacity-70 cursor-not-allowed" : ""
             }`}
           >
-            {isLoading && (
-              <div className="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin mr-1" />
-            )}
+            {isLoading && <Spinner size="sm" variant="current" className="mr-1" />}
             <span>{isLoading ? "Processing..." : confirmText}</span>
           </button>
         </div>

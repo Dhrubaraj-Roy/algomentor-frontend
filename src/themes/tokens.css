@@ -1,4 +1,4 @@
-@theme {
+@theme static {
   /* Font Families */
   --font-sans:
     "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
@@ -14,7 +14,6 @@
   /* Obsidian Canvas Surfaces */
   --color-canvas: #0d0d0f;
   --color-canvas-subtle: #111114;
-  --color-canvas-muted: #09090b;
 
   /* Panel & Surface (Cards, Sidebars, Tables, Inputs) */
   --color-panel: #151518;
@@ -22,21 +21,16 @@
   --color-panel-header: #19191c;
   --color-panel-elevated: #1f1f24;
   --color-panel-hover: #232328;
-  --color-panel-active: #2b2b31;
-  --color-panel-border: #25252a;
-  --color-panel-border-subtle: #313137;
 
   /* Hairline Border Tokens */
   --color-border: #25252a;
   --color-border-subtle: #313137;
   --color-border-muted: #1b1b1f;
-  --color-border-focus: #3fb950;
 
   /* AlgoMentor Brand Accent (GitHub Emerald Green) */
   --color-brand: #3fb950;
   --color-brand-hover: #2ea043;
   --color-brand-active: #238636;
-  --color-brand-muted: rgba(63, 185, 80, 0.14);
 
   /* High-Contrast Accent & Button Ink Tokens */
   --color-accent-ink: #f4f4f5;
@@ -46,16 +40,11 @@
 
   /* Problem Difficulty & Semantic Status */
   --color-easy: #3fb950;
-  --color-easy-hover: #2ea043;
-  --color-easy-muted: rgba(63, 185, 80, 0.14);
 
   --color-medium: #e3b341;
-  --color-medium-hover: #d29922;
-  --color-medium-muted: rgba(227, 179, 65, 0.14);
 
   --color-hard: #f85149;
   --color-hard-hover: #da3633;
-  --color-hard-muted: rgba(248, 81, 73, 0.14);
 
   /* Topic Tag Accents */
   --color-tag-sky: #58a6ff;
@@ -73,6 +62,10 @@
 
   /* Overlay & Backdrop Scrim */
   --color-scrim: rgba(0, 0, 0, 0.7);
+
+  /* Modal Entrance Animations */
+  --animate-modal-fade: modal-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-modal-zoom: modal-zoom-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {

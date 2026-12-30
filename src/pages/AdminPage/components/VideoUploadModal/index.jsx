@@ -9,6 +9,7 @@ import {
   AlertCircle,
   ExternalLink,
 } from "lucide-react";
+import Spinner from "@/components/Spinner";
 import {
   deleteVideoApi,
   fetchVideoByProblemId,
@@ -276,7 +277,7 @@ export default function VideoUploadModal({ problem, isOpen, onClose, onVideoUpda
 
           {isLoadingExisting ? (
             <div className="py-12 flex flex-col items-center justify-center gap-2 text-secondary">
-              <div className="w-6 h-6 rounded-full border-2 border-brand border-t-transparent animate-spin" />
+              <Spinner size="md" variant="brand" />
               <p>Checking existing video...</p>
             </div>
           ) : existingVideo ? (

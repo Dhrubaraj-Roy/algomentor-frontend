@@ -3,7 +3,8 @@ import Editor from "@monaco-editor/react";
 import { Code2, RotateCcw } from "lucide-react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { CODE_LANGUAGES } from "@/constants/languages";
-import { defineObsidianTheme } from "@/themes/monacoTheme";
+import { defineObsidianTheme, getMonacoFontFamily } from "@/themes/monacoTheme";
+import EditorLoadingSkeleton from "./EditorLoadingSkeleton";
 import {
   EDITOR_CONTAINER_CLASSES,
   EDITOR_HEADER_CLASSES,
@@ -21,6 +22,9 @@ export default function CodeEditorPane({
   onCodeChange,
   onResetClick,
 }) {
+  const activeLangLabel =
+    CODE_LANGUAGES.find((lang) => lang.id === selectedLanguage)?.label || "code";
+
   return (
     <>
       <div className={EDITOR_HEADER_CLASSES}>
@@ -64,15 +68,11 @@ export default function CodeEditorPane({
             beforeMount={defineObsidianTheme}
             value={code}
             onChange={onCodeChange}
-            loading={
-              <div className="flex items-center justify-center h-full bg-canvas text-secondary text-xs">
-                Loading code editor...
-              </div>
-            }
+            loading={<EditorLoadingSkeleton label={`Loading ${activeLangLabel} editor...`} />}
             options={{
               minimap: { enabled: false },
               fontSize: 13,
-              fontFamily: "'Fira Code', Menlo, Monaco, Consolas, monospace",
+              fontFamily: getMonacoFontFamily(),
               scrollBeyondLastLine: false,
               automaticLayout: true,
               tabSize: 4,

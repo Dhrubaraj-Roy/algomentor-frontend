@@ -11,4 +11,4 @@ export const CHAT_BUBBLE_CLASSES = {
   user: "bg-panel-elevated border border-border-subtle rounded-2xl rounded-br-sm text-heading",
 };
 export const CHAT_COMPOSER_WRAPPER_CLASSES =
-  "flex items-center gap-2 bg-panel-elevated border border-border-subtle rounded-full pl-3.5 pr-1.5 py-1 focus-within:border-brand/60 transition-colors";
+  "flex items-center gap-2 bg-panel-elevated border border-border-subtle rounded-full pl-3.5 pr-1.5 py-1 focus-within:border-brand has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-brand/60 transition-all";

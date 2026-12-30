@@ -24,7 +24,7 @@ export default function App() {
 
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+      <div className="min-h-dvh bg-canvas flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3 text-center">
           <Spinner size="xl" />
           <span className="text-xs text-secondary">Loading AlgoMentor...</span>

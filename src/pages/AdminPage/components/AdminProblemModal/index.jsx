@@ -2,6 +2,7 @@ import React from "react";
 import { Plus, X } from "lucide-react";
 import Alert from "@/components/Alert";
 import Button from "@/components/Button";
+import { FIELD_FOCUS_CLASSES } from "@/themes/sharedStyles";
 import {
   ADMIN_MODAL_DIALOG_CLASSES,
   ADMIN_MODAL_HEADER_CLASSES,
@@ -63,14 +64,14 @@ function TestCaseSection({
               placeholder={inputPlaceholder}
               value={tc.input}
               onChange={(e) => onChange(idx, "input", e.target.value)}
-              className="p-2 bg-panel border border-border rounded font-mono text-xs text-heading"
+              className={`p-2 bg-panel border border-border rounded font-mono text-xs text-heading ${FIELD_FOCUS_CLASSES}`}
             />
             <textarea
               rows={2}
               placeholder={outputPlaceholder}
               value={tc.output}
               onChange={(e) => onChange(idx, "output", e.target.value)}
-              className="p-2 bg-panel border border-border rounded font-mono text-xs text-easy"
+              className={`p-2 bg-panel border border-border rounded font-mono text-xs text-easy ${FIELD_FOCUS_CLASSES}`}
             />
           </div>
         </div>
@@ -161,7 +162,7 @@ export default function AdminProblemModal({
                 id="admin-edit-difficulty"
                 value={formData.difficulty}
                 onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                className="w-full h-8 px-2 bg-panel-subtle border border-border rounded text-heading focus:outline-none focus:border-brand capitalize cursor-pointer"
+                className={`w-full h-8 px-2 bg-panel-subtle border border-border rounded text-heading capitalize cursor-pointer ${FIELD_FOCUS_CLASSES}`}
               >
                 <option value="easy">Easy</option>
                 <option value="medium">Medium</option>
@@ -180,7 +181,7 @@ export default function AdminProblemModal({
               rows={4}
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full p-2.5 bg-panel-subtle border border-border rounded text-heading leading-relaxed focus:outline-none focus:border-brand"
+              className={`w-full p-2.5 bg-panel-subtle border border-border rounded text-heading leading-relaxed ${FIELD_FOCUS_CLASSES}`}
             />
           </div>
 
@@ -229,7 +230,7 @@ export default function AdminProblemModal({
                 aria-label="Reference solution language"
                 value={formData.refLanguage}
                 onChange={(e) => setFormData({ ...formData, refLanguage: e.target.value })}
-                className="h-7 px-2 bg-panel-subtle border border-border rounded text-xs text-heading"
+                className={`h-7 px-2 bg-panel-subtle border border-border rounded text-xs text-heading cursor-pointer ${FIELD_FOCUS_CLASSES}`}
               >
                 <option value="python">Python</option>
                 <option value="cpp">C++</option>
@@ -240,7 +241,7 @@ export default function AdminProblemModal({
               placeholder="Complete reference code..."
               value={formData.refCode}
               onChange={(e) => setFormData({ ...formData, refCode: e.target.value })}
-              className="w-full p-2.5 bg-canvas border border-border rounded font-mono text-xs text-primary leading-relaxed focus:outline-none focus:border-brand"
+              className={`w-full p-2.5 bg-canvas border border-border rounded font-mono text-xs text-primary leading-relaxed ${FIELD_FOCUS_CLASSES}`}
             />
           </div>
 
