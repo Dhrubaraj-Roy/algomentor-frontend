@@ -1,8 +1,26 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { Send, Bot, RotateCcw, Lightbulb, Lock, Copy, Check, X } from "lucide-react";
-import { sendChatMessageApi } from "@/services/chat";
-import { addChatMessage, setChatMessages } from "@/store/chat/actions";
+import {
+  Send,
+  Bot,
+  RotateCcw,
+  Lightbulb,
+  Lock,
+  Copy,
+  Check,
+  X,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { clearChatHistoryApi, fetchChatHistoryApi, streamChatMessageApi } from "@/services/chat";
+import {
+  addChatMessage,
+  appendChatMessageDelta,
+  clearChatConversation,
+  finalizeChatMessage,
+  removeChatMessage,
+  setChatMessages,
+} from "@/store/chat/actions";
 import { useCopyFeedback } from "@/hooks/useCopyFeedback";
 import FormattedMessage from "@/components/FormattedMessage";
 import {
@@ -13,14 +31,24 @@ import {
   CHAT_STATUS_BADGE_CLASSES,
 } from "./styles";
 
-const createTimedMessage = (prefix, role, text) => ({
-  id: `${prefix}-${Date.now()}`,
+let fallbackIdCounter = 0;
+const generateMessageId = (prefix) => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  fallbackIdCounter += 1;
+  return `${prefix}-${Date.now()}-${fallbackIdCounter}`;
+};
+
+const createTimedMessage = (prefix, role, text, extra = {}) => ({
+  id: generateMessageId(prefix),
   role,
   text,
   timestamp: new Date().toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
   }),
+  ...extra,
 });
 
 const buildInitialMessage = ({ isAuthenticated, firstName, problemTitle }) => {
@@ -34,10 +62,89 @@ const buildInitialMessage = ({ isAuthenticated, firstName, problemTitle }) => {
   return `Hi ${studentName}! I'm your DSA Tutor. Ask me any question about Data Structures, Algorithms, or your code.`;
 };
 
+const createWelcomeNotice = (id, text) => ({
+  id,
+  role: "teacher",
+  text,
+  timestamp: "Just now",
+  isLocalNotice: true,
+});
+
+const formatServerTimestamp = (createdAt) => {
+  if (!createdAt) return "Earlier";
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return "Earlier";
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+};
+
+/**
+ * Normalizes live judge/runner diagnostics from ProblemDetailPage for the AI tutor.
+ */
+function buildExecutionContext({ actionError, submissionResult, runResult }) {
+  if (actionError) {
+    return {
+      type: "error",
+      message: String(actionError).slice(0, 600),
+    };
+  }
+
+  if (submissionResult) {
+    return {
+      type: "submission",
+      status: submissionResult.status || null,
+      testCasesPassed:
+        typeof submissionResult.testCasesPassed === "number"
+          ? submissionResult.testCasesPassed
+          : undefined,
+      totalTestCases:
+        typeof submissionResult.totalTestCases === "number"
+          ? submissionResult.totalTestCases
+          : undefined,
+      runtime: submissionResult.time || null,
+      memory: submissionResult.memory || null,
+      errorMessage: submissionResult.errorMessage || null,
+      compileOutput: submissionResult.compileOutput || null,
+    };
+  }
+
+  if (runResult) {
+    const failedCases = Array.isArray(runResult.results)
+      ? runResult.results
+          .filter((r) => !r.passed)
+          .slice(0, 3)
+          .map((r, idx) => ({
+            testCase: r.testCase || idx + 1,
+            status: r.status || "Failed",
+            input: r.input ?? "",
+            expectedOutput: r.expectedOutput ?? "",
+            actualOutput: r.actualOutput ?? "",
+            error: r.error || null,
+          }))
+      : [];
+
+    return {
+      type: "run",
+      status: runResult.status || null,
+      testCasesPassed:
+        typeof runResult.testCasesPassed === "number" ? runResult.testCasesPassed : undefined,
+      totalTestCases:
+        typeof runResult.totalTestCases === "number" ? runResult.totalTestCases : undefined,
+      runtime: runResult.runtime || null,
+      memory: runResult.memory || null,
+      failedCases,
+    };
+  }
+
+  return null;
+}
+
 export default function ChatInterface({
   problem = null,
   currentCode = "",
   language = "",
+  runResult = null,
+  submissionResult = null,
+  actionError = null,
   onClose = null,
   onNavigateToLogin = null,
 }) {
@@ -46,7 +153,8 @@ export default function ChatInterface({
   const { copiedId: copiedMessageId, copyText } = useCopyFeedback();
 
   // Channel ID for conversation persistence
-  const channelId = problem?._id || problem?.id || "global";
+  const problemId = problem?._id || problem?.id || null;
+  const channelId = problemId || "global";
   const rawChannelMessages = useSelector((state) => state.chat.conversations[channelId]);
 
   const initialMessage = buildInitialMessage({
@@ -55,50 +163,141 @@ export default function ChatInterface({
     problemTitle: problem?.title,
   });
 
-  const hasChannelMessages = Boolean(rawChannelMessages && rawChannelMessages.length > 0);
-
-  useEffect(() => {
-    if (!hasChannelMessages) {
-      dispatch(
-        setChatMessages({
-          channelId,
-          messages: [
-            {
-              id: `welcome-${channelId}`,
-              role: "teacher",
-              text: initialMessage,
-              timestamp: "Just now",
-            },
-          ],
-        })
-      );
-    }
-  }, [channelId, dispatch, hasChannelMessages, initialMessage]);
-
-  const messages = useMemo(
-    () =>
-      rawChannelMessages && rawChannelMessages.length > 0
-        ? rawChannelMessages
-        : [
-            {
-              id: `welcome-${channelId}`,
-              role: "teacher",
-              text: initialMessage,
-              timestamp: "Just now",
-            },
-          ],
-    [channelId, initialMessage, rawChannelMessages]
+  const executionContext = useMemo(
+    () => buildExecutionContext({ actionError, submissionResult, runResult }),
+    [actionError, submissionResult, runResult]
   );
 
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [promptScroll, setPromptScroll] = useState({ canLeft: false, canRight: false });
 
   const latestChatRef = useRef(null);
+  const scrollContainerRef = useRef(null);
+  const shouldAutoScrollRef = useRef(true);
   const inputRef = useRef(null);
+  const promptsScrollRef = useRef(null);
+  const activeAbortRef = useRef(null);
+  const hydrateAbortRef = useRef(null);
+  const requestEpochRef = useRef(0);
+
+  const syncPromptScroll = useCallback(() => {
+    const el = promptsScrollRef.current;
+    if (!el) return;
+    const canLeft = el.scrollLeft > 2;
+    const canRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setPromptScroll((prev) =>
+      prev.canLeft === canLeft && prev.canRight === canRight ? prev : { canLeft, canRight }
+    );
+  }, []);
 
   useEffect(() => {
-    latestChatRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isTyping]);
+    syncPromptScroll();
+    const el = promptsScrollRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(syncPromptScroll);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [syncPromptScroll, problemId]);
+
+  const scrollPromptsBy = (delta) => {
+    promptsScrollRef.current?.scrollBy({ left: delta, behavior: "smooth" });
+  };
+
+  // Abort any active stream on unmount or when switching problem channels
+  useEffect(() => {
+    return () => {
+      requestEpochRef.current += 1;
+      if (activeAbortRef.current) {
+        activeAbortRef.current.abort();
+        activeAbortRef.current = null;
+      }
+      setIsTyping(false);
+    };
+  }, [channelId]);
+
+  // Hydrate authoritative server-side chat history when authenticated (clearing stale localStorage if server is empty)
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const controller = new AbortController();
+    hydrateAbortRef.current = controller;
+    const hydrateEpoch = requestEpochRef.current;
+    let cancelled = false;
+
+    const hydrateHistory = async () => {
+      try {
+        const data = await fetchChatHistoryApi(problemId, { signal: controller.signal });
+        if (cancelled || controller.signal.aborted || requestEpochRef.current !== hydrateEpoch) {
+          return;
+        }
+
+        const serverMessages = Array.isArray(data?.messages)
+          ? data.messages.map((m) => ({
+              id: m.id || generateMessageId("srv"),
+              role: m.role === "teacher" || m.role === "assistant" ? "teacher" : "user",
+              text: m.text || "",
+              model: m.model || null,
+              finishReason: m.finishReason || null,
+              truncated: Boolean(m.truncated),
+              timestamp: formatServerTimestamp(m.createdAt),
+            }))
+          : [];
+
+        if (serverMessages.length > 0) {
+          dispatch(setChatMessages({ channelId, messages: serverMessages }));
+        } else {
+          dispatch(clearChatConversation({ channelId }));
+        }
+      } catch (_) {
+        // Keep local cached/welcome view if offline or aborted
+      } finally {
+        if (hydrateAbortRef.current === controller) {
+          hydrateAbortRef.current = null;
+        }
+      }
+    };
+
+    hydrateHistory();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+      if (hydrateAbortRef.current === controller) {
+        hydrateAbortRef.current = null;
+      }
+    };
+  }, [channelId, dispatch, isAuthenticated, problemId]);
+
+  const welcomeMessage = useMemo(
+    () => createWelcomeNotice(`welcome-${channelId}`, initialMessage),
+    [channelId, initialMessage]
+  );
+
+  const messages = useMemo(
+    () =>
+      rawChannelMessages && rawChannelMessages.length > 0 ? rawChannelMessages : [welcomeMessage],
+    [rawChannelMessages, welcomeMessage]
+  );
+
+  const isStreamingMessage = useMemo(
+    () => messages.some((m) => Boolean(m.isStreaming)),
+    [messages]
+  );
+
+  const handleChatScroll = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    shouldAutoScrollRef.current = distanceFromBottom <= 48;
+  };
+
+  useEffect(() => {
+    if (!shouldAutoScrollRef.current) return;
+    latestChatRef.current?.scrollIntoView?.({
+      behavior: isStreamingMessage ? "auto" : "smooth",
+    });
+  }, [messages, isTyping, isStreamingMessage]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -128,68 +327,146 @@ export default function ChatInterface({
       const authNotice = createTimedMessage(
         "auth-notice",
         "teacher",
-        "Please sign in to your account to chat with the DSA Tutor."
+        "Please sign in to your account to chat with the DSA Tutor.",
+        { isLocalNotice: true }
       );
       dispatch(addChatMessage({ channelId, message: authNotice }));
       return;
     }
 
-    const userMsg = createTimedMessage("user", "user", textToSend);
+    if (hydrateAbortRef.current) {
+      hydrateAbortRef.current.abort();
+      hydrateAbortRef.current = null;
+    }
+    if (activeAbortRef.current) {
+      activeAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    activeAbortRef.current = controller;
+    const currentEpoch = ++requestEpochRef.current;
 
+    const userMsg = createTimedMessage("user", "user", textToSend);
+    const assistantMsg = createTimedMessage("teacher", "teacher", "", {
+      isStreaming: true,
+    });
+
+    shouldAutoScrollRef.current = true;
     dispatch(addChatMessage({ channelId, message: userMsg }));
+    dispatch(addChatMessage({ channelId, message: assistantMsg }));
     setInput("");
     setIsTyping(true);
 
+    let receivedAnyDelta = false;
+
     try {
-      const apiResponse = await sendChatMessageApi({
-        message: textToSend,
-        history: messages.map((m) => ({
-          role: m.role === "teacher" ? "assistant" : "user",
-          content: m.text,
-        })),
-        problemId: problem?._id || problem?.id || null,
-        problemTitle: problem?.title || null,
-        problemDescription: problem?.description || null,
-        currentCode: currentCode || null,
-        language: language || null,
-      });
+      const result = await streamChatMessageApi(
+        {
+          message: textToSend,
+          problemId,
+          currentCode: currentCode || null,
+          language: language || null,
+          executionContext,
+        },
+        {
+          signal: controller.signal,
+          onDelta: (delta) => {
+            if (controller.signal.aborted || requestEpochRef.current !== currentEpoch) return;
+            receivedAnyDelta = true;
+            dispatch(
+              appendChatMessageDelta({
+                channelId,
+                messageId: assistantMsg.id,
+                delta,
+              })
+            );
+          },
+        }
+      );
 
-      const replyText = apiResponse?.reply || apiResponse?.message || "No response from DSA Tutor.";
+      if (controller.signal.aborted || requestEpochRef.current !== currentEpoch) return;
 
-      const teacherMsg = createTimedMessage("teacher", "teacher", replyText);
-
-      dispatch(addChatMessage({ channelId, message: teacherMsg }));
+      const finalText =
+        result?.reply || (receivedAnyDelta ? undefined : "No response from DSA Tutor.");
+      dispatch(
+        finalizeChatMessage({
+          channelId,
+          messageId: assistantMsg.id,
+          text: finalText,
+          model: result?.model || null,
+          finishReason: result?.finishReason || null,
+          truncated: Boolean(result?.truncated),
+        })
+      );
     } catch (err) {
-      const status = err.response?.status;
+      if (!receivedAnyDelta) {
+        dispatch(removeChatMessage({ channelId, messageId: assistantMsg.id }));
+      } else {
+        dispatch(
+          finalizeChatMessage({
+            channelId,
+            messageId: assistantMsg.id,
+          })
+        );
+      }
+
+      const isAborted =
+        controller.signal.aborted ||
+        requestEpochRef.current !== currentEpoch ||
+        err.name === "AbortError" ||
+        err.name === "CanceledError" ||
+        err.code === "ERR_CANCELED";
+
+      if (isAborted) {
+        return;
+      }
+
+      const status = err.status || err.response?.status;
       let errorText = "Could not send message. Please verify network connectivity.";
 
       if (status === 401) {
         errorText = "Please sign in to chat with the DSA Tutor.";
-      } else if (err.response?.data?.message) {
-        errorText = `Error: ${err.response.data.message}`;
+      } else if (err.userMessage || err.response?.data?.message) {
+        errorText = `Error: ${err.userMessage || err.response.data.message}`;
       }
 
-      const errorMsg = createTimedMessage("error", "teacher", errorText);
+      const errorMsg = createTimedMessage("error", "teacher", errorText, {
+        isLocalNotice: true,
+      });
       dispatch(addChatMessage({ channelId, message: errorMsg }));
     } finally {
-      setIsTyping(false);
+      if (activeAbortRef.current === controller) {
+        activeAbortRef.current = null;
+      }
+      if (requestEpochRef.current === currentEpoch) {
+        setIsTyping(false);
+      }
     }
   };
 
-  const handleResetChat = () => {
+  const handleResetChat = async () => {
+    requestEpochRef.current += 1;
+    if (hydrateAbortRef.current) {
+      hydrateAbortRef.current.abort();
+      hydrateAbortRef.current = null;
+    }
+    if (activeAbortRef.current) {
+      activeAbortRef.current.abort();
+      activeAbortRef.current = null;
+    }
+    setIsTyping(false);
+
     dispatch(
       setChatMessages({
         channelId,
-        messages: [
-          {
-            id: `reset-${Date.now()}`,
-            role: "teacher",
-            text: initialMessage,
-            timestamp: "Just now",
-          },
-        ],
+        messages: [createWelcomeNotice(generateMessageId("reset"), initialMessage)],
       })
     );
+
+    if (isAuthenticated) {
+      try {
+        await clearChatHistoryApi(problemId);
+      } catch (_) {}
+    }
   };
 
   return (
@@ -236,9 +513,18 @@ export default function ChatInterface({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs">
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleChatScroll}
+        className="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs"
+      >
         {messages.map((msg) => {
           const isTeacher = msg.role === "teacher";
+          const isEmptyStreaming = Boolean(msg.isStreaming && !msg.text);
+
+          if (isEmptyStreaming) {
+            return null;
+          }
 
           return (
             <div
@@ -250,18 +536,20 @@ export default function ChatInterface({
                 <span>•</span>
                 <span>{msg.timestamp}</span>
 
-                <button
-                  type="button"
-                  onClick={() => copyText(msg.text, msg.id)}
-                  className="opacity-50 hover:opacity-100 transition-opacity ml-1 p-0.5 rounded hover:bg-panel-hover"
-                  title="Copy message"
-                >
-                  {copiedMessageId === msg.id ? (
-                    <Check className="w-3 h-3 text-easy" />
-                  ) : (
-                    <Copy className="w-3 h-3" />
-                  )}
-                </button>
+                {!msg.isStreaming && msg.text && (
+                  <button
+                    type="button"
+                    onClick={() => copyText(msg.text, msg.id)}
+                    className="opacity-50 hover:opacity-100 transition-opacity ml-1 p-0.5 rounded hover:bg-panel-hover"
+                    title="Copy message"
+                  >
+                    {copiedMessageId === msg.id ? (
+                      <Check className="w-3 h-3 text-easy" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                  </button>
+                )}
               </div>
 
               <div
@@ -270,12 +558,26 @@ export default function ChatInterface({
                 }`}
               >
                 <FormattedMessage text={msg.text} />
+
+                {msg.truncated && !msg.isStreaming && (
+                  <div className="mt-2 pt-1.5 border-t border-border flex items-center justify-between gap-2 text-2xs text-secondary">
+                    <span>Response reached output length limit.</span>
+                    <button
+                      type="button"
+                      onClick={() => handleSendMessage("Please continue from where you stopped.")}
+                      disabled={isTyping}
+                      className="text-brand font-semibold hover:underline cursor-pointer disabled:opacity-50"
+                    >
+                      Continue
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           );
         })}
 
-        {isTyping && (
+        {isTyping && !messages.some((m) => m.isStreaming && m.text) && (
           <div className="flex flex-col items-start space-y-1">
             <div className="text-2xs text-secondary px-1">DSA Tutor • Thinking...</div>
             <div className="p-2.5 rounded-2xl rounded-bl-sm bg-panel border border-border text-xs text-secondary flex items-center gap-2">
@@ -306,22 +608,62 @@ export default function ChatInterface({
         </div>
       )}
 
-      <div className="px-3 py-1.5 bg-canvas-subtle border-t border-border flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 text-caption">
+      <div className="px-3 py-1.5 bg-canvas-subtle border-t border-border flex items-center gap-1.5 shrink-0 text-caption">
         <span className="text-muted shrink-0 flex items-center gap-1">
           <Lightbulb className="w-3 h-3 text-brand" />
           Prompts:
         </span>
-        {quickPrompts.map((promptText) => (
+
+        {promptScroll.canLeft && (
           <button
-            key={promptText}
             type="button"
-            onClick={() => handleSendMessage(promptText)}
-            disabled={isTyping || !isAuthenticated}
-            className="px-2.5 py-0.5 rounded-full bg-panel hover:bg-panel-hover border border-border text-secondary hover:text-heading whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            onClick={() => scrollPromptsBy(-140)}
+            aria-label="Scroll prompts left"
+            className="p-0.5 rounded bg-panel hover:bg-panel-hover border border-border text-secondary hover:text-heading shrink-0 cursor-pointer transition-colors"
           >
-            {promptText}
+            <ChevronLeft className="w-3 h-3" />
           </button>
-        ))}
+        )}
+
+        <div
+          ref={promptsScrollRef}
+          onScroll={syncPromptScroll}
+          onWheel={(e) => {
+            const el = promptsScrollRef.current;
+            if (
+              !el ||
+              el.scrollWidth <= el.clientWidth ||
+              Math.abs(e.deltaY) <= Math.abs(e.deltaX)
+            ) {
+              return;
+            }
+            el.scrollLeft += e.deltaY;
+          }}
+          className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+        >
+          {quickPrompts.map((promptText) => (
+            <button
+              key={promptText}
+              type="button"
+              onClick={() => handleSendMessage(promptText)}
+              disabled={isTyping || !isAuthenticated}
+              className="px-2.5 py-0.5 rounded-full bg-panel hover:bg-panel-hover border border-border text-secondary hover:text-heading whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              {promptText}
+            </button>
+          ))}
+        </div>
+
+        {promptScroll.canRight && (
+          <button
+            type="button"
+            onClick={() => scrollPromptsBy(140)}
+            aria-label="Scroll prompts right"
+            className="p-0.5 rounded bg-panel hover:bg-panel-hover border border-border text-secondary hover:text-heading shrink-0 cursor-pointer transition-colors"
+          >
+            <ChevronRight className="w-3 h-3" />
+          </button>
+        )}
       </div>
 
       <div className="p-2.5 bg-panel border-t border-border shrink-0">

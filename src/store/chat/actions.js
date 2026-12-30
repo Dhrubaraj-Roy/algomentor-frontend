@@ -1,6 +1,8 @@
 export {
   addChatMessage,
+  appendChatMessageDelta,
+  finalizeChatMessage,
+  removeChatMessage,
   setChatMessages,
   clearChatConversation,
-  clearAllChatConversations,
 } from "./index";

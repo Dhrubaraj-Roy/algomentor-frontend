@@ -130,16 +130,14 @@ const authSlice = createSlice({
         if (action.payload?.authenticated && action.payload?.user) {
           state.user = action.payload.user;
           state.isAuthenticated = true;
+          state.error = null;
         } else {
-          state.user = null;
-          state.isAuthenticated = false;
+          clearAuthState(state);
+          state.error = null;
         }
-        state.error = null;
       })
       .addCase(checkAuth.rejected, (state) => {
-        state.isCheckingAuth = false;
-        state.user = null;
-        state.isAuthenticated = false;
+        clearAuthState(state);
         state.error = null;
       })
 

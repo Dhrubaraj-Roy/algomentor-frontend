@@ -1,7 +1,7 @@
 import axios from "axios";
 import { toast } from "sonner";
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 const COLD_START_TIMEOUT_MS = 65000;
 const HEALTH_ATTEMPT_TIMEOUT_MS = 45000;
 const HEALTH_POLL_INTERVAL_MS = 3000;
@@ -17,6 +17,12 @@ export const setUnauthorizedHandler = (handler) => {
   unauthorizedHandler = typeof handler === "function" ? handler : null;
 };
 
+export const notifyUnauthorized = (error) => {
+  if (unauthorizedHandler) {
+    unauthorizedHandler(error);
+  }
+};
+
 const AUTH_EXEMPT_401_PATHS = [
   "/check",
   "/login",
@@ -27,9 +33,18 @@ const AUTH_EXEMPT_401_PATHS = [
   "/problem/solved",
 ];
 
+// Endpoints that must NEVER undergo automatic cold-start retries (prevents duplicate LLM spend/rate-limit burn)
+const NO_COLD_START_RETRY_PATHS = ["/chat"];
+
 const shouldTriggerUnauthorizedHandler = (config) => {
   const url = config?.url || "";
   return !AUTH_EXEMPT_401_PATHS.some((path) => url.includes(path));
+};
+
+const shouldAllowColdStartRetry = (config) => {
+  if (!config || config.skipColdStartRetry) return false;
+  const url = config.url || "";
+  return !NO_COLD_START_RETRY_PATHS.some((path) => url.includes(path));
 };
 
 const createCancelError = () => {
@@ -143,7 +158,7 @@ export const api = axios.create({
   },
 });
 
-// Response interceptor: Retries cold-start 502/503/504 responses after waking backend and normalizes errors
+// Response interceptor: Retries cold-start 502/503/504 responses (except non-idempotent AI routes) and normalizes errors
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -161,6 +176,7 @@ api.interceptors.response.use(
     if (
       originalRequest &&
       !originalRequest._coldStartRetried &&
+      shouldAllowColdStartRetry(originalRequest) &&
       (isGatewayColdStart || isNetworkOrTimeout)
     ) {
       originalRequest._coldStartRetried = true;

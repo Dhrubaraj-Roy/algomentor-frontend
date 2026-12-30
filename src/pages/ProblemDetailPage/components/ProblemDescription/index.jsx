@@ -1,61 +1,8 @@
 import React from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
-import "katex/dist/katex.min.css";
 import DifficultyBadge from "@/components/DifficultyBadge";
 import TopicTag from "@/components/TopicTag";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
 import { EXAMPLE_CARD_CLASSES, PROBLEM_HEADER_CLASSES, PROBLEM_TITLE_CLASSES } from "./styles";
-
-const MARKDOWN_COMPONENTS = {
-  p: ({ node: _node, ...props }) => <p className="mb-3 leading-relaxed" {...props} />,
-  ul: ({ node: _node, ...props }) => (
-    <ul className="list-disc pl-5 mb-3 space-y-1 text-primary" {...props} />
-  ),
-  ol: ({ node: _node, ...props }) => (
-    <ol className="list-decimal pl-5 mb-3 space-y-1 text-primary" {...props} />
-  ),
-  li: ({ node: _node, ...props }) => <li className="leading-relaxed" {...props} />,
-  strong: ({ node: _node, ...props }) => (
-    <strong className="font-semibold text-heading" {...props} />
-  ),
-  em: ({ node: _node, ...props }) => <em className="italic text-primary" {...props} />,
-  code: ({ node: _node, inline: _inline, className: _className, children, ...props }) => (
-    <code
-      className="px-1.5 py-0.5 rounded text-xs font-mono bg-panel-subtle border border-border text-brand"
-      {...props}
-    >
-      {children}
-    </code>
-  ),
-  pre: ({ node: _node, ...props }) => (
-    <pre
-      className="p-3 my-3 bg-panel-subtle border border-border rounded-lg overflow-x-auto font-mono text-xs text-primary"
-      {...props}
-    />
-  ),
-  table: ({ node: _node, ...props }) => (
-    <div className="overflow-x-auto my-3">
-      <table className="w-full text-left border-collapse border border-border" {...props} />
-    </div>
-  ),
-  th: ({ node: _node, ...props }) => (
-    <th
-      className="border border-border bg-panel px-3 py-1.5 text-xs font-semibold text-heading"
-      {...props}
-    />
-  ),
-  td: ({ node: _node, ...props }) => (
-    <td className="border border-border px-3 py-1.5 text-xs text-primary" {...props} />
-  ),
-  blockquote: ({ node: _node, ...props }) => (
-    <blockquote
-      className="border-l-2 border-brand pl-3 py-1 my-2 text-secondary italic"
-      {...props}
-    />
-  ),
-};
 
 /**
  * Renders the problem statement, metadata tags, and visible example test cases.
@@ -75,13 +22,7 @@ export default function ProblemDescription({ problem }) {
       </div>
 
       <div className="text-primary text-xs sm:text-sm leading-relaxed">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm, remarkMath]}
-          rehypePlugins={[rehypeKatex]}
-          components={MARKDOWN_COMPONENTS}
-        >
-          {problem.description}
-        </ReactMarkdown>
+        <MarkdownRenderer content={problem.description} />
       </div>
 
       {Array.isArray(problem.visibleTestCases) && problem.visibleTestCases.length > 0 && (

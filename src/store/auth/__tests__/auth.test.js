@@ -201,5 +201,33 @@ describe("auth store", () => {
     expect(store.getState().chat.conversations).toEqual({});
     expect(localStorage.getItem("dsa_chat_conversations")).toBeNull();
     expect(localStorage.getItem("code_p2_cpp")).toBeNull();
+    // Verify unauthenticated checkAuth also clears stale chat cache & drafts
+    store.dispatch(
+      setChatMessages({
+        channelId: "p3",
+        messages: [{ id: "m3", role: "user", text: "userA secret" }],
+      })
+    );
+    localStorage.setItem("code_p3_python", "print(42)");
+    api.get.mockResolvedValueOnce({ data: { authenticated: false, user: null } });
+    await store.dispatch(checkAuth());
+
+    expect(store.getState().chat.conversations).toEqual({});
+    expect(localStorage.getItem("dsa_chat_conversations")).toBeNull();
+    expect(localStorage.getItem("code_p3_python")).toBeNull();
+
+    // Verify logging in as a different user wipes any prior user's cached chat
+    api.post.mockResolvedValueOnce({ data: { user: { _id: "u1", firstName: "Alice" } } });
+    await store.dispatch(loginUser({ email: "alice@example.com", password: "Password1!" }));
+    store.dispatch(
+      setChatMessages({
+        channelId: "p4",
+        messages: [{ id: "m4", role: "user", text: "alice msg" }],
+      })
+    );
+    api.post.mockResolvedValueOnce({ data: { user: { _id: "u2", firstName: "Bob" } } });
+    await store.dispatch(loginUser({ email: "bob@example.com", password: "Password1!" }));
+    expect(store.getState().chat.conversations).toEqual({});
+    expect(localStorage.getItem("dsa_chat_conversations")).toBeNull();
   });
 });
