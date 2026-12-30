@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { loginSchema, signupSchema } from "../authSchema";
-import { createProblemSchema } from "../problemSchema";
+import { loginSchema, signupSchema, otpSchema } from "@/schemas/auth";
+import { createProblemSchema } from "@/schemas/problem";
 
 describe("authSchema", () => {
   describe("loginSchema", () => {
@@ -58,6 +58,26 @@ describe("authSchema", () => {
           "Password must contain at least one number",
           "Password must contain at least one special character (!@#$%^&*)",
         ])
+      );
+    });
+  });
+
+  describe("otpSchema", () => {
+    it("accepts a valid 6-digit OTP and trims whitespace", () => {
+      const result = otpSchema.safeParse({ otp: " 482910 " });
+      expect(result.success).toBe(true);
+      expect(result.data.otp).toBe("482910");
+    });
+
+    it("rejects empty or non-6-digit OTPs", () => {
+      const empty = otpSchema.safeParse({ otp: "" });
+      expect(empty.success).toBe(false);
+      expect(empty.error.flatten().fieldErrors.otp).toContain("Verification code is required");
+
+      const invalid = otpSchema.safeParse({ otp: "12ab56" });
+      expect(invalid.success).toBe(false);
+      expect(invalid.error.flatten().fieldErrors.otp).toContain(
+        "Please enter a valid 6-digit verification code"
       );
     });
   });
