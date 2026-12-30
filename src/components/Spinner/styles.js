@@ -8,7 +8,7 @@ export const SPINNER_SIZE_CLASSES = {
 
 export const SPINNER_VARIANT_CLASSES = {
   brand: "border-brand border-t-transparent",
-  dark: "border-black border-t-transparent",
+  dark: "border-on-accent border-t-transparent",
   white: "border-on-brand border-t-transparent",
   primary: "border-primary border-t-transparent",
 };

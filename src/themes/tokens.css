@@ -70,18 +70,17 @@
   --color-primary: #ececef;
   --color-secondary: #9b9ba4;
   --color-muted: #6e6e77;
+
+  /* Overlay & Backdrop Scrim */
+  --color-scrim: rgba(0, 0, 0, 0.7);
 }
 
 :root {
-  /* Mirror CSS variables for standard CSS / library access */
-  --canvas: var(--color-canvas);
-  --canvas-subtle: var(--color-canvas-subtle);
-  --panel: var(--color-panel);
-  --panel-subtle: var(--color-panel-subtle);
-  --panel-elevated: var(--color-panel-elevated);
-  --brand: var(--color-brand);
-  --easy: var(--color-easy);
-  --medium: var(--color-medium);
-  --hard: var(--color-hard);
-  --border: var(--color-border);
+  /* Integration tokens for third-party libraries (Monaco Editor) */
+  --editor-line-highlight: #16161a;
+  --editor-selection: #3fb9502e;
+  --editor-line-number: #52525b;
+  --editor-line-number-active: #d4d4d8;
+  --editor-indent-guide: #202026;
+  --editor-indent-guide-active: #32323c;
 }

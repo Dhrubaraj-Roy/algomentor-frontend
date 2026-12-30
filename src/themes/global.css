@@ -3,19 +3,26 @@
 
 @layer base {
   body {
-    background-color: var(--color-canvas, #0d0d0f);
-    color: var(--color-primary, #ececef);
+    background-color: var(--color-canvas);
+    color: var(--color-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   *:focus-visible {
-    outline: 2px solid rgba(63, 185, 80, 0.7) !important;
-    outline-offset: 1px !important;
+    outline: 2px solid color-mix(in srgb, var(--color-brand) 70%, transparent);
+    outline-offset: 1px;
   }
 
   /* Crisp neutral dark scrollbars */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border-subtle) transparent;
+    }
+  }
+
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -29,5 +36,14 @@
   }
   ::-webkit-scrollbar-thumb:hover {
     background: var(--color-muted);
+  }
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

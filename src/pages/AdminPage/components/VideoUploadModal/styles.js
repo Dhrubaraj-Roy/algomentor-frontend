@@ -1,5 +1,5 @@
 export const VIDEO_MODAL_OVERLAY_CLASSES =
-  "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs text-xs";
+  "fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim backdrop-blur-xs text-xs";
 
 export const VIDEO_MODAL_DIALOG_CLASSES =
   "bg-panel border border-border w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]";

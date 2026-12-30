@@ -20,7 +20,7 @@ export const CONFIRM_MODAL_VARIANTS = {
 
 export const CONFIRM_OVERLAY_CLASSES =
   "fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity animate-in fade-in duration-150";
-export const CONFIRM_BACKDROP_CLASSES = "fixed inset-0 bg-black/70 backdrop-blur-xs cursor-default";
+export const CONFIRM_BACKDROP_CLASSES = "fixed inset-0 bg-scrim backdrop-blur-xs cursor-default";
 export const CONFIRM_DIALOG_CLASSES =
   "relative z-10 w-full max-w-md bg-panel border border-border rounded-xl shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-150 text-primary";
 export const CONFIRM_CANCEL_BTN_CLASSES =

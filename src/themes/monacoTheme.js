@@ -1,18 +1,33 @@
+const readCssToken = (styles, name) => styles?.getPropertyValue(name).trim() || undefined;
+
+/**
+ * Registers the AlgoMentor Obsidian Monaco theme from CSS design tokens on :root.
+ */
 export const defineObsidianTheme = (monaco) => {
+  const styles =
+    typeof document !== "undefined" ? getComputedStyle(document.documentElement) : null;
+
+  const canvas = readCssToken(styles, "--color-canvas");
+  const brand = readCssToken(styles, "--color-brand");
+
+  const colors = Object.fromEntries(
+    Object.entries({
+      "editor.background": canvas,
+      "editorGutter.background": canvas,
+      "editor.lineHighlightBackground": readCssToken(styles, "--editor-line-highlight"),
+      "editor.selectionBackground": readCssToken(styles, "--editor-selection"),
+      "editorCursor.foreground": brand,
+      "editorLineNumber.foreground": readCssToken(styles, "--editor-line-number"),
+      "editorLineNumber.activeForeground": readCssToken(styles, "--editor-line-number-active"),
+      "editorIndentGuide.background1": readCssToken(styles, "--editor-indent-guide"),
+      "editorIndentGuide.activeBackground1": readCssToken(styles, "--editor-indent-guide-active"),
+    }).filter(([, value]) => Boolean(value))
+  );
+
   monaco.editor.defineTheme("algomentor-obsidian", {
     base: "vs-dark",
     inherit: true,
     rules: [],
-    colors: {
-      "editor.background": "#0d0d0f",
-      "editorGutter.background": "#0d0d0f",
-      "editor.lineHighlightBackground": "#16161a",
-      "editor.selectionBackground": "#3fb9502e",
-      "editorCursor.foreground": "#3fb950",
-      "editorLineNumber.foreground": "#52525b",
-      "editorLineNumber.activeForeground": "#d4d4d8",
-      "editorIndentGuide.background1": "#202026",
-      "editorIndentGuide.activeBackground1": "#32323c",
-    },
+    colors,
   });
 };
